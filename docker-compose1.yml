@@ -1,0 +1,152 @@
+services:
+  catalog_service:
+    container_name: catalog_service
+    build: ./catalog-service
+    command: uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+    volumes:
+      - ./catalog-service/:/app/
+    ports:
+      - 8001:8000
+    environment:
+      - DATABASE_URI=postgresql://vladberries_db_username:vladberries_db_password@vladberries_db/vladberries_db_dev
+    depends_on:
+      - vladberries_db
+
+  orders_service:
+    container_name: orders_service
+    build: ./orders-service
+    command: uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+    volumes:
+      - ./orders-service/:/app/
+    ports:
+      - 8002:8000
+    environment:
+      - DATABASE_URI=postgresql://vladberries_db_username:vladberries_db_password@vladberries_db/vladberries_db_dev
+    depends_on:
+      - vladberries_db
+
+  vladberries_db:
+    container_name: vladberries_db
+    image: postgres:latest
+    restart: always
+    volumes:
+      - vladberries_data:/var/lib/postgresql/data/
+    ports:
+      - "5433:5432"
+    environment:
+      - POSTGRES_USER=vladberries_db_username
+      - POSTGRES_PASSWORD=vladberries_db_password
+      - POSTGRES_DB=vladberries_db_dev
+
+  mongo:
+    image: mongo:latest
+
+  reviews_service:
+    container_name: reviews_service
+    build: ./reviews-service
+    command: uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+    volumes:
+      - ./reviews-service/:/app/
+    ports:
+      - 8003:8000
+    depends_on:
+      - mongo
+  
+  redis:
+    image: redislabs/redismod:latest
+    ports:
+      - '6379:6379'
+
+  kafka:
+    image: apache/kafka-native
+    ports:
+      - "9092:9092"
+
+  elasticsearch:
+    image: elasticsearch:8.17.3
+    container_name: es
+    environment:
+      discovery.type: single-node
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --silent --fail localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 3
+    networks:
+      - elastic
+
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    ports:
+      - 9090:9090
+    restart: unless-stopped
+    volumes:
+      - ./prometheus:/etc/prometheus
+      - prom_data:/prometheus
+  
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - 3000:3000
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=grafana
+    volumes:
+      - ./grafana:/etc/grafana/provisioning/datasources
+  
+  logstash:
+    image: logstash:8.17.3
+    container_name: log
+    environment:
+      discovery.seed_hosts: logstash
+    volumes:
+      - ./logstash/pipeline/logstash-nginx.config:/usr/share/logstash/pipeline/logstash-nginx.config
+      - ./logstash/nginx.log:/home/nginx.log
+    ports:
+      - "5000:5000/tcp"
+      - "5000:5000/udp"
+      - "5044:5044"
+      - "9600:9600"
+    depends_on:
+      - elasticsearch
+    networks:
+      - elastic
+    command: logstash -f /usr/share/logstash/pipeline/logstash-nginx.config
+  
+  kibana:
+    image: kibana:8.17.3
+    container_name: kib
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    networks:
+      - elastic
+
+  nginx_v1:
+    container_name: nginx_v1
+    image: nginx:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx_config.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - catalog_service
+      - orders_service
+      - reviews_service
+
+volumes:
+  vladberries_data:
+  prom_data:
+
+networks:
+  elastic:
+    driver: bridge

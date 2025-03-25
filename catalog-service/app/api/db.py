@@ -1,6 +1,6 @@
 import os
 
-from sqlalchemy import (Column, Integer, MetaData, String, Table,
+from sqlalchemy import (Column, MetaData, ForeignKey, Integer, Float, String, Table,
                         create_engine, ARRAY)
 
 from databases import Database
