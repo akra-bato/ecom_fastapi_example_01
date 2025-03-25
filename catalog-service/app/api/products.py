@@ -7,22 +7,22 @@ from app.api import db_manager
 products = APIRouter()
 
 @products.post('/', response_model=ProductOut, status_code=201)
-async def create_cast(payload: ProductIn):
-    cast_id = await db_manager.add_cast(payload)
+async def create_product(payload: ProductIn):
+    product_id = await db_manager.add_product(payload)
 
     response = {
-        'id': cast_id,
+        'id': product_id,
         **payload.dict()
     }
     
     return response
 
 @products.get('/{id}/', response_model=ProductOut)
-async def get_cast(id: int):
-    cast = await db_manager.get_cast(id)
-    if not cast:
+async def get_product(id: int):
+    product = await db_manager.get_product(id)
+    if not product:
         raise HTTPException(status_code=404, detail="Product not found")
-    return cast
+    return product
 
 @products.get('/', response_model=List[ProductOut])
 async def get_products():

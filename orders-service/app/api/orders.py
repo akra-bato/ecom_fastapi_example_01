@@ -1,0 +1,29 @@
+from fastapi import APIRouter, HTTPException
+from typing import List
+
+from app.api.models import OrderOut, OrderIn, OrderUpdate
+from app.api import db_manager
+
+orders = APIRouter()
+
+@orders.post('/', response_model=OrderOut, status_code=201)
+async def create_order(payload: OrderIn):
+    order_id = await db_manager.add_order(payload)
+
+    response = {
+        'id': order_id,
+        **payload.dict()
+    }
+    
+    return response
+
+@orders.get('/{id}/', response_model=OrderOut)
+async def get_order(id: int):
+    order = await db_manager.get_order(id)
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return order
+
+@orders.get('/', response_model=List[OrderOut])
+async def get_orders():
+    return await db_manager.get_all_orders()
