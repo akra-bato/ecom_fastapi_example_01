@@ -36,13 +36,15 @@ services:
       - POSTGRES_PASSWORD=vladberries_db_password
       - POSTGRES_DB=vladberries_db_dev
 
-  mongo:
-    container_name: mongo
+  mongodb:
+    container_name: mongodb
     image: mongo:latest
+    volumes:
+      - ./mongodb/cnf/:/etc/mongo/
+      - mongo_data:/data/db
+    command: ["mongod", "--config", "/etc/mongo/mongod.conf"]
     ports:
       - "27017:27017"
-    volumes:
-      - mongo_data:/data/db
 
   reviews_service:
     container_name: reviews_service
@@ -54,7 +56,7 @@ services:
     environment:
       - DATABASE_URL=mongodb://mongo_db_username:mongo_db_password@mongo/mongo_db_dev?retryWrites=true&w=majority
     depends_on:
-      - mongo
+      - mongodb
 
   nginx_v1:
     container_name: nginx_v1

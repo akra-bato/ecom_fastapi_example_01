@@ -3,7 +3,8 @@ from typing import List, Optional
 
 class ProductIn(BaseModel):
     name: str
-    nationality: Optional[str] = None
+    price: float
+    category_id: int
 
 
 class ProductOut(ProductIn):
@@ -16,7 +17,6 @@ class ProductUpdate(ProductIn):
 
 class CategoryIn(BaseModel):
     name: str
-    nationality: Optional[str] = None
 
 
 class CategoryOut(CategoryIn):
