@@ -13,11 +13,11 @@ async def get_all_orders():
     query = orders.select()
     return await database.fetch_all(query=query)
 
-async def add_order_items(payload: OrderItemIn):
+async def add_order_item(payload: OrderItemIn):
     query = order_items.insert().values(**payload.dict())
     return await database.execute(query=query)
 
-async def get_order_items(id):
+async def get_order_item(id):
     query = order_items.select().where(order_items.c.id == id)
     return await database.fetch_one(query=query)
 

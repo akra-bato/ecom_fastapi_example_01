@@ -13,11 +13,11 @@ async def get_all_products():
     query = products.select()
     return await database.fetch_all(query=query)
 
-async def add_categories(payload: CategoryIn):
+async def add_category(payload: CategoryIn):
     query = categories.insert().values(**payload.dict())
     return await database.execute(query=query)
 
-async def get_categories(id):
+async def get_category(id):
     query = categories.select().where(categories.c.id == id)
     return await database.fetch_one(query=query)
 

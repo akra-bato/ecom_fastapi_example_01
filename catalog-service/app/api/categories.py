@@ -6,7 +6,7 @@ from app.api import db_manager
 
 categories = APIRouter()
 
-@categories.post('/', response_model=CategoryOut, status_code=201)
+@categories.post('/categories/', response_model=CategoryOut, status_code=201)
 async def create_category(payload: CategoryIn):
     category_id = await db_manager.add_category(payload)
 
@@ -17,13 +17,13 @@ async def create_category(payload: CategoryIn):
     
     return response
 
-@categories.get('/{id}/', response_model=CategoryOut)
+@categories.get('/categories/{id}/', response_model=CategoryOut)
 async def get_category(id: int):
     category = await db_manager.get_category(id)
     if not category:
         raise HTTPException(status_code=404, detail="Category not found")
     return category
 
-@categories.get('/', response_model=List[CategoryOut])
+@categories.get('/categories/', response_model=List[CategoryOut])
 async def get_categories():
     return await db_manager.get_all_categories()

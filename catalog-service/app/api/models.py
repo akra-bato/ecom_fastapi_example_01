@@ -13,7 +13,8 @@ class ProductOut(ProductIn):
 
 class ProductUpdate(ProductIn):
     name: Optional[str] = None
-
+    price: Optional[float] = None
+    category_id: Optional[int] = None
 
 class CategoryIn(BaseModel):
     name: str

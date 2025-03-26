@@ -26,7 +26,7 @@ order_items = Table(
     'order_items',
     metadata,
     Column('id', Integer, primary_key=True),
-    Column('orders_id', Integer, ForeignKey("orders.id", ondelete="CASCADE"), nullable=False),
+    Column('order_id', Integer, ForeignKey("orders.id", ondelete="CASCADE"), nullable=False),
     Column('product_id', Integer),
     Column('quantity', Integer),
     Column('price_at_moment', Float)
