@@ -1,7 +1,7 @@
 import os
 from typing import Optional, List
 
-from fastapi import FastAPI, Body, HTTPException, status
+from fastapi import FastAPI, APIRouter, Body, HTTPException, status
 from fastapi.responses import Response
 
 from datetime import datetime
@@ -158,3 +158,6 @@ async def delete_review(id: str):
         return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     raise HTTPException(status_code=404, detail=f"Review {id} not found")
+
+reviews = APIRouter()
+app.include_router(reviews, prefix='/api/v1/reviews', tags=['reviews'])
