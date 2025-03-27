@@ -1,8 +1,10 @@
 import os
 from typing import Optional, List
+import logging
+from fastapi.middleware.cors import CORSMiddleware
 
 from fastapi import FastAPI, APIRouter, Body, HTTPException, status
-from fastapi.responses import Response
+from fastapi.responses import Response, JSONResponse
 
 from datetime import datetime
 from pydantic import ConfigDict, BaseModel, Field, EmailStr
@@ -14,22 +16,34 @@ from bson import ObjectId
 import motor.motor_asyncio
 from pymongo import ReturnDocument
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 app = FastAPI(openapi_url="/api/v1/reviews/openapi.json", docs_url="/api/v1/reviews/docs")
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
-client = motor.motor_asyncio.AsyncIOMotorClient(DATABASE_URL)
-db = client.reviews
-reviews_collection = db.get_collection("reviews")
+DATABASE_URL = os.getenv("DATABASE_URL")
+logger.info(f"Attempting to connect to MongoDB with URL: {DATABASE_URL}")
+
+try:
+    client = motor.motor_asyncio.AsyncIOMotorClient(DATABASE_URL)
+    db = client.reviews
+    reviews_collection = db.get_collection("reviews")
+    logger.info("Successfully connected to MongoDB")
+except Exception as e:
+    logger.error(f"Failed to connect to MongoDB: {str(e)}")
+    raise
 
 PyObjectId = Annotated[str, BeforeValidator(str)]
 
-
 class ReviewModel(BaseModel):
-    """
-    Container for a single review record.
-    """
-
     id: Optional[PyObjectId] = Field(alias="_id", default=None)
     product_id: int = Field(...)
     user_id: int = Field(...)
@@ -37,40 +51,37 @@ class ReviewModel(BaseModel):
     comment: str = Field(...)
     created_at: datetime = Field(...)
 
-
 class UpdateReviewModel(BaseModel):
-    """
-    A set of optional updates to be made to a review in the database.
-    """
-
     product_id: Optional[int] = None
     user_id: Optional[int] = None
     rating: Optional[float] = None
     comment: Optional[str] = None
-    created_at: datetime = Field(...)
+    created_at: Optional[datetime] = None
 
 class ReviewsCollection(BaseModel):
-    """
-    A container holding a list of `ReviewModel` instances.
-
-    This exists because providing a top-level array in a JSON response can be a [vulnerability](https://haacked.com/archive/2009/06/25/json-hijacking.aspx/)
-    """
-
     reviews: List[ReviewModel]
 
-@app.post(
-    "/reviews/",
+reviews_router = APIRouter()
+
+@reviews_router.get(
+    "/",
+    response_description="List all reviews",
+    response_model=ReviewsCollection,
+    response_model_by_alias=False,
+)
+async def list_reviews():
+    logger.info("Fetching all reviews")
+    return ReviewsCollection(reviews=await reviews_collection.find().to_list(1000))
+
+@reviews_router.post(
+    "/",
     response_description="Add new review",
     response_model=ReviewModel,
     status_code=status.HTTP_201_CREATED,
     response_model_by_alias=False,
 )
 async def create_review(review: ReviewModel = Body(...)):
-    """
-    Insert a new review record.
-
-    A unique `id` will be created and provided in the response.
-    """
+    logger.info(f"Creating review for product_id: {review.product_id}")
     new_review = await reviews_collection.insert_one(
         review.model_dump(by_alias=True, exclude=["id"])
     )
@@ -79,85 +90,86 @@ async def create_review(review: ReviewModel = Body(...)):
     )
     return created_review
 
-@app.get(
-    "/reviews/",
-    response_description="List all reviews",
-    response_model=ReviewsCollection,
-    response_model_by_alias=False,
-)
-async def list_reviews():
-    """
-    List all of the review data in the database.
-
-    The response is unpaginated and limited to 1000 results.
-    """
-    return ReviewsCollection(reviews=await reviews_collection.find().to_list(1000))
-
-
-@app.get(
-    "/reviews/{id}",
+@reviews_router.get(
+    "/{id}",
     response_description="Get a single review",
     response_model=ReviewModel,
     response_model_by_alias=False,
 )
 async def show_review(id: str):
-    """
-    Get the record for a specific review, looked up by `id`.
-    """
-    if (
-        review := await reviews_collection.find_one({"_id": ObjectId(id)})
-    ) is not None:
-        return review
+    logger.info(f"Fetching review with ID: {id}")
+    try:
+        if (review := await reviews_collection.find_one({"_id": ObjectId(id)})) is not None:
+            return review
+        raise HTTPException(status_code=404, detail=f"Review {id} not found")
+    except Exception as e:
+        logger.error(f"Error fetching review with ID {id}: {str(e)}")
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Недопустимый формат ID: {id}. ID должен быть 24-символьной шестнадцатеричной строкой."
+        )
 
-    raise HTTPException(status_code=404, detail=f"Review {id} not found")
-
-
-@app.put(
-    "/reviews/{id}",
+@reviews_router.put(
+    "/{id}",
     response_description="Update a review",
     response_model=ReviewModel,
     response_model_by_alias=False,
 )
 async def update_review(id: str, review: UpdateReviewModel = Body(...)):
-    """
-    Update individual fields of an existing review record.
-
-    Only the provided fields will be updated.
-    Any missing or `null` fields will be ignored.
-    """
-    review = {
-        k: v for k, v in review.model_dump(by_alias=True).items() if v is not None
-    }
-
-    if len(review) >= 1:
-        update_result = await reviews_collection.find_one_and_update(
-            {"_id": ObjectId(id)},
-            {"$set": review},
-            return_document=ReturnDocument.AFTER,
-        )
-        if update_result is not None:
-            return update_result
-        else:
+    logger.info(f"Updating review with ID: {id}")
+    try:
+        review_dict = {
+            k: v for k, v in review.model_dump(by_alias=True).items() if v is not None
+        }
+        if len(review_dict) >= 1:
+            update_result = await reviews_collection.find_one_and_update(
+                {"_id": ObjectId(id)},
+                {"$set": review_dict},
+                return_document=ReturnDocument.AFTER,
+            )
+            if update_result is not None:
+                return update_result
             raise HTTPException(status_code=404, detail=f"Review {id} not found")
+        if (existing_review := await reviews_collection.find_one({"_id": ObjectId(id)})) is not None:
+            return existing_review
+        raise HTTPException(status_code=404, detail=f"Review {id} not found")
+    except Exception as e:
+        logger.error(f"Error updating review with ID {id}: {str(e)}")
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Недопустимый формат ID: {id}. ID должен быть 24-символьной шестнадцатеричной строкой."
+        )
 
-    # The update is empty, but we should still return the matching document:
-    if (existing_review := await reviews_collection.find_one({"_id": id})) is not None:
-        return existing_review
-
-    raise HTTPException(status_code=404, detail=f"Review {id} not found")
-
-
-@app.delete("/reviews/{id}", response_description="Delete a review")
+@reviews_router.delete(
+    "/{id}",
+    response_description="Delete a review",
+)
 async def delete_review(id: str):
-    """
-    Remove a single review record from the database.
-    """
-    delete_result = await reviews_collection.delete_one({"_id": ObjectId(id)})
+    logger.info(f"Deleting review with ID: {id}")
+    try:
+        delete_result = await reviews_collection.delete_one({"_id": ObjectId(id)})
+        if delete_result.deleted_count == 1:
+            return Response(status_code=status.HTTP_204_NO_CONTENT)
+        raise HTTPException(status_code=404, detail=f"Review {id} not found")
+    except Exception as e:
+        logger.error(f"Error deleting review with ID {id}: {str(e)}")
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Недопустимый формат ID: {id}. ID должен быть 24-символьной шестнадцатеричной строкой."
+        )
 
-    if delete_result.deleted_count == 1:
-        return Response(status_code=status.HTTP_204_NO_CONTENT)
+@app.get("/health", response_description="Проверка работоспособности подключения")
+async def health_check():
+    """Проверка работоспособности API."""
+    try:
+        await reviews_collection.find_one()
+        logger.info("Health check passed")
+        return {"status": "healthy", "database": "connected"}
+    except Exception as e:
+        logger.error(f"Health check failed: {str(e)}")
+        return JSONResponse(
+            status_code=500,
+            content={"status": "unhealthy", "error": str(e)}
+        )
 
-    raise HTTPException(status_code=404, detail=f"Review {id} not found")
-
-reviews = APIRouter()
-app.include_router(reviews, prefix='/api/v1/reviews', tags=['reviews'])
+app.include_router(reviews_router, prefix='/api/v1/reviews', tags=['reviews'])
