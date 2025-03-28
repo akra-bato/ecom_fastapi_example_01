@@ -16,6 +16,7 @@ class ProductUpdate(ProductIn):
     price: Optional[float] = None
     category_id: Optional[int] = None
 
+
 class CategoryIn(BaseModel):
     name: str
 

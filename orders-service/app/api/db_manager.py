@@ -1,26 +1,26 @@
 from app.api.models import OrderIn, OrderOut, OrderUpdate, OrderItemIn, OrderItemOut, OrderItemUpdate
-from app.api.db import orders, order_items, database
+from app.api.db import Orders, Order_items, database
 
 async def add_order(payload: OrderIn):
-    query = orders.insert().values(**payload.dict())
+    query = Orders.__table__.insert().values(**payload.dict())
     return await database.execute(query=query)
 
 async def get_order(id):
-    query = orders.select().where(orders.c.id == id)
+    query = Orders.__table__.select().where(Orders.__table__.c.id == id)
     return await database.fetch_one(query=query)
 
 async def get_all_orders():
-    query = orders.select()
+    query = Orders.__table__.select()
     return await database.fetch_all(query=query)
 
 async def add_order_item(payload: OrderItemIn):
-    query = order_items.insert().values(**payload.dict())
+    query = Order_items.__table__.insert().values(**payload.dict())
     return await database.execute(query=query)
 
 async def get_order_item(id):
-    query = order_items.select().where(order_items.c.id == id)
+    query = Order_items.__table__.select().where(Order_items.__table__.c.id == id)
     return await database.fetch_one(query=query)
 
 async def get_all_order_items():
-    query = order_items.select()
+    query = Order_items.__table__.select()
     return await database.fetch_all(query=query)

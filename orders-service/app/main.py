@@ -1,9 +1,9 @@
 from fastapi import FastAPI
 from app.api.orders import orders
 from app.api.order_items import order_items
-from app.api.db import metadata, database, engine
+from app.api.db import database, engine, Base
 
-metadata.create_all(engine)
+Base.metadata.create_all(engine)
 
 app = FastAPI(openapi_url="/api/v1/orders/openapi.json", docs_url="/api/v1/orders/docs")
 
