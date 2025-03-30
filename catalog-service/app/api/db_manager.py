@@ -32,3 +32,11 @@ async def get_category(id):
 async def get_all_categories():
     query = Categories.__table__.select()
     return await database.fetch_all(query=query)
+
+async def update_category(id, payload: CategoryIn):
+    query = Categories.__table__.update().where(Categories.__table__.c.id == id).values(**payload.dict())
+    return await database.execute(query=query)      
+
+async def delete_category(id):
+    query = Categories.__table__.delete().where(Categories.__table__.c.id == id)
+    return await database.execute(query=query)  

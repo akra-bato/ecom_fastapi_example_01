@@ -27,3 +27,23 @@ async def get_order_item(id: int):
 @order_items.get('/order_items/', response_model=List[OrderItemOut])
 async def get_order_items():
     return await db_manager.get_all_order_items()
+
+@order_items.put('/order_items/{id}/', response_model=OrderItemOut, status_code=201)
+async def update_order_item(id: int, payload: OrderItemIn):
+    order_item = await db_manager.get_order_item(id)
+    if not order_item:
+        raise HTTPException(status_code=404, detail="Order not found")
+    await db_manager.update_order_item(id, payload)
+    response = {
+        'id': id,
+        **payload.dict()
+    }
+    return response
+
+@order_items.delete('/order_items/{id}/', response_model=OrderItemOut, status_code=201)
+async def delete_order_item(id: int):
+    order_item = await db_manager.get_order_item(id)
+    if not order_item:
+        raise HTTPException(status_code=404, detail="Order not found")
+    await db_manager.delete_order_item(id)    
+    return order_item
