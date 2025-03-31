@@ -24,8 +24,8 @@ async def list_reviews():
     "/",
     response_description="Add new review",
     response_model=ReviewModel,
-    status_code=status.HTTP_201_CREATED,
     response_model_by_alias=False,
+    status_code=status.HTTP_201_CREATED,
 )
 async def create_review(review: ReviewModel = Body(...)):
     logger.info(f"Creating review for product_id: {review.product_id}")

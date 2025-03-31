@@ -28,7 +28,7 @@ async def get_order(id: int):
 async def get_orders():
     return await db_manager.get_all_orders()
 
-@orders.put('/orders/{id}/', response_model=OrderOut, status_code=201)
+@orders.put('/orders/{id}/', response_model=OrderOut, status_code=200)
 async def update_order(id: int, payload: OrderIn):
     order = await db_manager.get_order(id)
     if not order:
@@ -40,10 +40,10 @@ async def update_order(id: int, payload: OrderIn):
     }
     return response
 
-@orders.delete('/orders/{id}/', response_model=OrderOut, status_code=201)
+@orders.delete('/orders/{id}/', status_code=204)
 async def delete_order(id: int):
     order = await db_manager.get_order(id)
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
     await db_manager.delete_order(id)    
-    return order
+    return None
