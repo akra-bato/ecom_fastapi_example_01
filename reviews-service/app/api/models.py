@@ -6,10 +6,10 @@ from pydantic.functional_validators import BeforeValidator
 
 from datetime import datetime
 
-#PyObjectId = Annotated[str, BeforeValidator(str)]
+PyObjectId = Annotated[str, BeforeValidator(str)]
 
 class ReviewModel(BaseModel):
-    id: Optional[int] = Field(alias="_id", default=None)
+    id: Optional[PyObjectId] = Field(alias="_id", default=None)
     product_id: int = Field(...)
     user_id: int = Field(...)
     rating: float = Field(..., ge=1.0, le=10.0)
