@@ -5,16 +5,8 @@ import httpx, os
 from app.api.models import OrderItemOut, OrderItemIn, OrderItemUpdate
 from app.api import db_manager
 
-from shared.utils import fetch_product_info
+from shared.utils import fetch_product_info, fetch_order_info
 
-CATALOG_SERVICE_URL = os.getenv('CATALOG_SERVICE_URL')
-
-# async def fetch_product_info(product_id: int) -> dict:
-#     async with httpx.AsyncClient() as client:
-#         response = await client.get(f"{CATALOG_SERVICE_URL}/products/{product_id}/")
-#         response.raise_for_status()
-#         return response.json()
-    
 order_items = APIRouter()
 
 @order_items.post('/order_items/', response_model=OrderItemOut, status_code=201)
@@ -24,6 +16,11 @@ async def create_order_item(payload: OrderItemIn):
         product = await fetch_product_info(product_id)
     except httpx.HTTPStatusError:
         raise HTTPException(status_code=404, detail=f"Product {product_id} not found")
+    order_id = payload.order_id
+    try:
+        order = await fetch_order_info(order_id)
+    except httpx.HTTPStatusError:
+        raise HTTPException(status_code=404, detail=f"Order {order_id} not found")    
     order_item_id = await db_manager.add_order_item(payload)
     response = {
         'id': order_item_id,

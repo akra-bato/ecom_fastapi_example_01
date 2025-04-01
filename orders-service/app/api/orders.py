@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from typing import List
 
-from app.api.models import OrderOut, OrderIn, OrderUpdate, UserIn
+from app.api.models import OrderOut, OrderIn, OrderUpdate
 from app.api import db_manager
 
 orders = APIRouter()

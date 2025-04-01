@@ -7,15 +7,7 @@ from app.api import db_manager
 
 from shared.utils import fetch_category_info
 
-CATALOG_SERVICE_URL = os.getenv('CATALOG_SERVICE_URL')
-
 products = APIRouter()
-
-# async def fetch_category_info(category_id: int) -> dict:
-#     async with httpx.AsyncClient() as client:
-#         response = await client.get(f"{CATALOG_SERVICE_URL}/categories/{category_id}/")
-#         response.raise_for_status()
-#         return response.json()
     
 @products.post('/products/', response_model=ProductOut, status_code=201)
 async def create_product(payload: ProductIn):

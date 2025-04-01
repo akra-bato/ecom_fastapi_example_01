@@ -38,3 +38,8 @@ class OrderItemUpdate(OrderItemIn):
     product_id: Optional[int] = None
     quantity: Optional[int] = None
     price_at_moment: Optional[float] = None
+
+
+class UserIn(BaseModel):
+    username: str
+    # другие поля пользователя, если нужны

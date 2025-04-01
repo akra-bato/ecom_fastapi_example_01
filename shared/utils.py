@@ -1,6 +1,7 @@
 import httpx, os
 
 CATALOG_SERVICE_URL = os.getenv('CATALOG_SERVICE_URL')
+ORDERS_SERVICE_URL = os.getenv('ORDERS_SERVICE_URL')
 
 async def fetch_product_info(product_id: int) -> dict:
     async with httpx.AsyncClient() as client:
@@ -11,5 +12,11 @@ async def fetch_product_info(product_id: int) -> dict:
 async def fetch_category_info(category_id: int) -> dict:
     async with httpx.AsyncClient() as client:
         response = await client.get(f"{CATALOG_SERVICE_URL}/categories/{category_id}/")
+        response.raise_for_status()
+        return response.json()
+    
+async def fetch_order_info(order_id: int) -> dict:
+    async with httpx.AsyncClient() as client:
+        response = await client.get(f"{ORDERS_SERVICE_URL}/orders/{order_id}/")
         response.raise_for_status()
         return response.json()
