@@ -1,4 +1,4 @@
-from app.api.models import OrderIn, OrderOut, OrderUpdate, OrderItemIn, OrderItemOut, OrderItemUpdate
+from app.api.models import OrderIn, OrderItemIn
 from app.api.db import Orders, Order_items, database
 
 async def add_order(payload: OrderIn):

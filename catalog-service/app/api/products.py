@@ -1,19 +1,21 @@
 from fastapi import APIRouter, HTTPException
 from typing import List
-import httpx
+import httpx, os
 
 from app.api.models import ProductOut, ProductIn, ProductUpdate
 from app.api import db_manager
 
-CATALOG_SERVICE_URL = "http://catalog_service:8000/api/v1/catalog"
+from shared.utils import fetch_category_info
+
+CATALOG_SERVICE_URL = os.getenv('CATALOG_SERVICE_URL')
 
 products = APIRouter()
 
-async def fetch_category_info(category_id: int) -> dict:
-    async with httpx.AsyncClient() as client:
-        response = await client.get(f"{CATALOG_SERVICE_URL}/categories/{category_id}/")
-        response.raise_for_status()
-        return response.json()
+# async def fetch_category_info(category_id: int) -> dict:
+#     async with httpx.AsyncClient() as client:
+#         response = await client.get(f"{CATALOG_SERVICE_URL}/categories/{category_id}/")
+#         response.raise_for_status()
+#         return response.json()
     
 @products.post('/products/', response_model=ProductOut, status_code=201)
 async def create_product(payload: ProductIn):

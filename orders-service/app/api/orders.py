@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from typing import List
 
-from app.api.models import OrderOut, OrderIn, OrderUpdate
+from app.api.models import OrderOut, OrderIn, OrderUpdate, UserIn
 from app.api import db_manager
 
 orders = APIRouter()
@@ -9,12 +9,10 @@ orders = APIRouter()
 @orders.post('/orders/', response_model=OrderOut, status_code=201)
 async def create_order(payload: OrderIn):
     order_id = await db_manager.add_order(payload)
-
     response = {
         'id': order_id,
         **payload.dict()
     }
-    
     return response
 
 @orders.get('/orders/{id}/', response_model=OrderOut)

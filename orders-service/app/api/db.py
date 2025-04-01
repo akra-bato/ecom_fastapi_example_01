@@ -18,7 +18,7 @@ Base = declarative_base(cls=Base)
 class Orders(Base):
     __tablename__ = 'orders'
     id = Column('id', Integer, primary_key=True)
-    user_id = Column('user_id', Integer)
+    user_id = Column('user_id', Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     status = Column('status', String(20))
     total_price = Column('total_price', Float)
     created_at = Column('created_at', DateTime)
