@@ -1,9 +1,8 @@
 from fastapi import FastAPI
-from app.crud.categories import categories
-from app.crud.products import products
-from app.models.db import database, engine, Base
+from app.routes.categories import categories
+from app.routes.products import products
+from app.models.db import database
 
-Base.metadata.create_all(engine)
 
 app = FastAPI(openapi_url="/api/v1/catalog/openapi.json", docs_url="/api/v1/catalog/docs")
 
@@ -15,5 +14,5 @@ async def startup():
 async def shutdown():
     await database.disconnect()
 
-app.include_router(categories, prefix='/api/v1/catalog', tags=['categories'])
-app.include_router(products, prefix='/api/v1/catalog', tags=['products'])
+app.include_router(categories)
+app.include_router(products)

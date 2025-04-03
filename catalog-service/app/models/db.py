@@ -35,3 +35,4 @@ class Categories(Base):
 
 database = Database(DATABASE_URL)
 
+Base.metadata.create_all(engine)

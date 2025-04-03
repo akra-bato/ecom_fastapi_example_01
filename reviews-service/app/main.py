@@ -3,9 +3,10 @@ from fastapi.responses import JSONResponse
 
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.crud.reviews import reviews
+from app.routes.reviews import reviews
 from app.models.db import reviews_collection
 from app.utils.logger import logger
+
 
 app = FastAPI(openapi_url="/api/v1/reviews/openapi.json", docs_url="/api/v1/reviews/docs")
 
@@ -31,4 +32,4 @@ async def health_check():
             content={"status": "unhealthy", "error": str(e)}
         )
 
-app.include_router(reviews, prefix='/api/v1/reviews', tags=['reviews'])
+app.include_router(reviews)

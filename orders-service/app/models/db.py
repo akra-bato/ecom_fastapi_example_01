@@ -41,3 +41,5 @@ class Order_items(Base):
                f'\tQuantity : {self.quantity}\tPrice at moment : {self.price_at_moment}'  
 
 database = Database(DATABASE_URL)
+
+Base.metadata.create_all(engine)
