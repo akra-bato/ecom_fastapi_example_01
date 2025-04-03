@@ -1,7 +1,7 @@
 from fastapi import FastAPI
-from app.api.orders import orders
-from app.api.order_items import order_items
-from app.api.db import database, engine, Base
+from app.crud.orders import orders
+from app.crud.order_items import order_items
+from app.models.db import database, engine, Base
 
 Base.metadata.create_all(engine)
 

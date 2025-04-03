@@ -3,9 +3,9 @@ from fastapi.responses import JSONResponse
 
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.reviews import reviews
-from app.api.db import reviews_collection
-from app.api.logger import logger
+from app.crud.reviews import reviews
+from app.models.db import reviews_collection
+from app.utils.logger import logger
 
 app = FastAPI(openapi_url="/api/v1/reviews/openapi.json", docs_url="/api/v1/reviews/docs")
 

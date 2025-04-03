@@ -1,7 +1,7 @@
 from fastapi import FastAPI
-from app.api.categories import categories
-from app.api.products import products
-from app.api.db import database, engine, Base
+from app.crud.categories import categories
+from app.crud.products import products
+from app.models.db import database, engine, Base
 
 Base.metadata.create_all(engine)
 
