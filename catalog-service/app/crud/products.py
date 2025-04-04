@@ -1,8 +1,7 @@
 from sqlalchemy.orm import Session
 from app.schemas.products import ProductBase, ProductUpdate, ProductOut
-from app.models.db import Product, Category
+from app.models.models import Product, Category
 from app.utils.responses import ResponseHandler
-
 
 class ProductsService:
     @staticmethod

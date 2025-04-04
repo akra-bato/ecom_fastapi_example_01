@@ -6,7 +6,7 @@ from sqlalchemy import (create_engine, MetaData, Table, Column,
 #from sqlalchemy.orm import sessionmaker
 #from typing import Generator
 
-from .session import Base
+from app.db.session import Base
 
 #from databases import Database
 

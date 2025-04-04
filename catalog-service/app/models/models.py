@@ -1,10 +1,8 @@
-import os
-
 from sqlalchemy import (create_engine, MetaData, Table, Column, 
                         ForeignKey, Integer, Float, String, DateTime, ARRAY)
 from sqlalchemy.orm import relationship
 
-from .session import Base
+from app.db.session import Base
 
 class Product(Base):
     __tablename__ = 'products'

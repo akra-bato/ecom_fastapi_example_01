@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from app.routes.orders import orders
 from app.routes.order_items import order_items
-from app.models.session import database
+from app.db.session import database
 
 
 app = FastAPI(openapi_url="/api/v1/orders/openapi.json", docs_url="/api/v1/orders/docs")

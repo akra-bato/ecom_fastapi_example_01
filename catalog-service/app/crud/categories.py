@@ -1,8 +1,7 @@
 from sqlalchemy.orm import Session
-from app.models.db import Category
+from app.models.models import Category
 from app.schemas.categories import CategoryCreate, CategoryUpdate
 from app.utils.responses import ResponseHandler
-
 
 class CategoryService:
     @staticmethod

@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import List, Optional, ClassVar
+from typing import List, ClassVar
 from app.schemas.categories import CategoryBase
 
 # Base Models

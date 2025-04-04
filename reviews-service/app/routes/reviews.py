@@ -6,7 +6,7 @@ from bson import ObjectId
 from pymongo import ReturnDocument
 
 from app.schemas.reviews import ReviewModel, UpdateReviewModel, ReviewsCollection
-from app.models.db import reviews_collection
+from app.db.session import reviews_collection
 from app.utils.logger import logger
 
 from shared.utils import fetch_product_info

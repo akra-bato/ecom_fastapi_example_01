@@ -4,9 +4,9 @@ from typing import List
 import httpx
 #from sqlalchemy.orm import Session
 
-from app.models.session import database
-from app.models.db import Orders
-#from app.models.session import get_db
+from app.db.session import database
+from app.models.models import Orders
+#from app.db.session import get_db
 from app.schemas.orders import OrderIn, OrderOut, OrderUpdate
 
 from shared.utils import fetch_category_info

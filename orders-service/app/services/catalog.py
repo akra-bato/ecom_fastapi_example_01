@@ -1,6 +1,6 @@
 from app.schemas.orders import OrderIn
 from app.schemas.order_items import OrderItemIn
-from app.models.db import Orders, Order_items, database
+from app.models.models import Orders, Order_items, database
 
 async def add_order(payload: OrderIn):
     query = Orders.__table__.insert().values(**payload.dict())
