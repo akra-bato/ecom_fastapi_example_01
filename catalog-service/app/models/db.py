@@ -2,37 +2,33 @@ import os
 
 from sqlalchemy import (create_engine, MetaData, Table, Column, 
                         ForeignKey, Integer, Float, String, DateTime, ARRAY)
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import relationship
 
-from databases import Database
+from .session import Base
 
-DATABASE_URL = os.getenv('DATABASE_URI')
-
-engine = create_engine(DATABASE_URL)
-
-class Base:
-    __allow_unmapped__ = True
-
-Base = declarative_base(cls=Base)
-
-class Products(Base):
+class Product(Base):
     __tablename__ = 'products'
+
     id = Column('id', Integer, primary_key=True)
     name = Column('name', String(50))
     price = Column('price', Float)
+
+    # Relationship with category
     category_id = Column('category_id', Integer, ForeignKey("categories.id", ondelete="CASCADE"), nullable=False)
+    category = relationship("Category", back_populates="products")
 
     def __str__(self):
         return f'ID : {self.id}\tName : {self.name}\tPrice : {self.price}\tCategory ID : {self.category_id}'
 
-class Categories(Base):
+
+class Category(Base):
     __tablename__ = 'categories'
+
     id = Column('id', Integer, primary_key=True)
     name = Column('name', String(50))
 
+    # Relationship with products
+    products = relationship("Product", back_populates="category")
+
     def __str__(self):
         return f'ID : {self.id}\tName : {self.name}'
-
-database = Database(DATABASE_URL)
-
-Base.metadata.create_all(engine)

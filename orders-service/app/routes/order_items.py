@@ -2,7 +2,8 @@ from fastapi import APIRouter, HTTPException
 from typing import List
 import httpx
 
-from app.models.db import Order_items, database
+from app.models.db import Order_items
+from app.models.session import database
 from app.schemas.order_items import OrderItemIn, OrderItemOut, OrderItemUpdate
 
 from shared.utils import fetch_category_info

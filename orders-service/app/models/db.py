@@ -1,19 +1,19 @@
-import os
+#import os
 
 from sqlalchemy import (create_engine, MetaData, Table, Column, 
                         ForeignKey, Integer, Float, String, DateTime, ARRAY)
-from sqlalchemy.ext.declarative import declarative_base
+#from sqlalchemy.ext.declarative import declarative_base
+#from sqlalchemy.orm import sessionmaker
+#from typing import Generator
 
-from databases import Database
+from .session import Base
 
-DATABASE_URL = os.getenv('DATABASE_URI')
+#from databases import Database
 
-engine = create_engine(DATABASE_URL)
+# class Base:
+#     __allow_unmapped__ = True
 
-class Base:
-    __allow_unmapped__ = True
-
-Base = declarative_base(cls=Base)
+# Base = declarative_base(cls=Base)
 
 class Orders(Base):
     __tablename__ = 'orders'
@@ -40,6 +40,16 @@ class Order_items(Base):
         return f'ID : {self.id}\tOrder ID : {self.order_id}\Product ID : {self.product_id}' \
                f'\tQuantity : {self.quantity}\tPrice at moment : {self.price_at_moment}'  
 
-database = Database(DATABASE_URL)
+# Base.metadata.create_all(engine)
 
-Base.metadata.create_all(engine)
+# SessionLocal = sessionmaker(autocommit=True, autoflush=False, bind=engine)
+
+# def get_db() -> Generator:
+#     db = SessionLocal()
+#     try:
+#         yield db
+#     finally:
+#         db.close()
+
+
+

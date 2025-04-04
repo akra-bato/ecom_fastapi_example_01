@@ -1,8 +1,7 @@
 from fastapi import FastAPI
 from app.routes.categories import categories
 from app.routes.products import products
-from app.models.db import database
-
+from app.models.session import database
 
 app = FastAPI(openapi_url="/api/v1/catalog/openapi.json", docs_url="/api/v1/catalog/docs")
 

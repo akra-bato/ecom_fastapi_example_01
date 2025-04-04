@@ -1,13 +1,39 @@
 from pydantic import BaseModel
 from typing import List, Optional
 
-class CategoryIn(BaseModel):
+class CategoryBase(BaseModel):
+    id: int
     name: str
 
 
-class CategoryOut(CategoryIn):
+class CategoryCreate(BaseModel):
+    name: str
+
+
+class CategoryUpdate(BaseModel):
+    name: str
+
+
+class CategoryOut(CategoryBase):
     id: int
+    data: CategoryBase
 
 
-class CategoryUpdate(CategoryIn):
-    name: Optional[str] = None
+class CategoryOut(BaseModel):
+    message: str
+    data: CategoryBase
+
+
+class CategoriesOut(BaseModel):
+    message: str
+    data: List[CategoryBase]
+
+
+class CategoryDelete(BaseModel):
+    id: int
+    name: str
+
+
+class CategoryOutDelete(BaseModel):
+    message: str
+    data: CategoryDelete

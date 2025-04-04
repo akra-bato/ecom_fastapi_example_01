@@ -1,8 +1,12 @@
 from fastapi import APIRouter, HTTPException
+#from fastapi import Depends, Query
 from typing import List
 import httpx
+#from sqlalchemy.orm import Session
 
-from app.models.db import Orders, database
+from app.models.session import database
+from app.models.db import Orders
+#from app.models.session import get_db
 from app.schemas.orders import OrderIn, OrderOut, OrderUpdate
 
 from shared.utils import fetch_category_info

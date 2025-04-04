@@ -1,17 +1,57 @@
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import List, Optional, ClassVar
+from app.schemas.categories import CategoryBase
 
-class ProductIn(BaseModel):
+# Base Models
+class BaseConfig:
+    from_attributes = True
+
+
+class ProductBase(BaseModel):
     name: str
     price: float
     category_id: int
+    category: CategoryBase
+
+    class Config(BaseConfig):
+        pass
 
 
-class ProductOut(ProductIn):
-    id: int
+# Create Product
+class ProductCreate(ProductBase):
+    id: ClassVar[int]
+    category: ClassVar[CategoryBase]
+
+    class Config(BaseConfig):
+        pass
+
+# Update Product
+class ProductUpdate(ProductCreate):
+    pass
 
 
-class ProductUpdate(ProductIn):
-    name: Optional[str] = None
-    price: Optional[float] = None
-    category_id: Optional[int] = None
+# Get Products
+class ProductOut(BaseModel):
+    message: str
+    data: ProductBase
+
+    class Config(BaseConfig):
+        pass
+
+
+class ProductsOut(BaseModel):
+    message: str
+    data: List[ProductBase]
+
+    class Config(BaseConfig):
+        pass
+
+
+# Delete Product
+class ProductDelete(ProductBase):
+    category: ClassVar[CategoryBase]
+
+
+class ProductOutDelete(BaseModel):
+    message: str
+    data: ProductDelete
