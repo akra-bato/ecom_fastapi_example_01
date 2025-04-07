@@ -15,7 +15,7 @@ products = APIRouter(prefix='/api/v1/catalog', tags=['products'])
         response_model=ProductsOut, 
         status_code=status.HTTP_200_OK)
 async def get_products(db: Session = Depends(get_db)):
-    return ProductsService.get_all_products(db)   
+    return await ProductsService.get_all_products(db)   
 
 # Get Product By ID
 @products.get(
@@ -24,7 +24,7 @@ async def get_products(db: Session = Depends(get_db)):
         response_model=ProductOut, 
         status_code=status.HTTP_200_OK)
 async def get_product(id: int, db: Session = Depends(get_db)):
-    return ProductsService.get_product(db, id)
+    return await ProductsService.get_product(db, id)
 
 # Create New Product
 @products.post(
@@ -33,7 +33,7 @@ async def get_product(id: int, db: Session = Depends(get_db)):
         response_model=ProductOut, 
         status_code=status.HTTP_201_CREATED)
 async def create_product(product: ProductCreate, db: Session = Depends(get_db)):
-    return ProductsService.create_product(db, product)
+    return await ProductsService.create_product(db, product)
 
 # Update Existing Product By ID
 @products.put(
@@ -42,7 +42,7 @@ async def create_product(product: ProductCreate, db: Session = Depends(get_db)):
         response_model=ProductOut, 
         status_code=status.HTTP_200_OK)
 async def update_product(id: int, updated_product: ProductUpdate, db: Session = Depends(get_db)):
-    return ProductsService.update_product(db, id, updated_product)
+    return await ProductsService.update_product(db, id, updated_product)
 
 # Delete Product By ID
 @products.delete(
@@ -51,4 +51,4 @@ async def update_product(id: int, updated_product: ProductUpdate, db: Session = 
         response_model=ProductOutDelete, 
         status_code=status.HTTP_200_OK)
 async def delete_product(id: int, db: Session = Depends(get_db)):
-    return ProductsService.delete_product(db, id)
+    return await ProductsService.delete_product(db, id)

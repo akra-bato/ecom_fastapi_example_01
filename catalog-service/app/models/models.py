@@ -6,13 +6,14 @@ from app.db.session import Base
 
 class Product(Base):
     __tablename__ = 'products'
+    __table_args__ = {'schema': 'catalog'}
 
     id = Column('id', Integer, primary_key=True)
     name = Column('name', String(50))
     price = Column('price', Float)
 
     # Relationship with category
-    category_id = Column('category_id', Integer, ForeignKey("categories.id", ondelete="CASCADE"), nullable=False)
+    category_id = Column('category_id', Integer, ForeignKey("catalog.categories.id", ondelete="CASCADE"), nullable=False)
     category = relationship("Category", back_populates="products")
 
     def __str__(self):
@@ -21,6 +22,7 @@ class Product(Base):
 
 class Category(Base):
     __tablename__ = 'categories'
+    __table_args__ = {'schema': 'catalog'}
 
     id = Column('id', Integer, primary_key=True)
     name = Column('name', String(50))

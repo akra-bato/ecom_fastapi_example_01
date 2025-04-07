@@ -19,7 +19,7 @@ orders = APIRouter(prefix='/api/v1/orders', tags=['orders'])
         response_model=OrdersOut, 
         status_code=status.HTTP_200_OK)
 async def get_products(db: Session = Depends(get_db)):
-    return OrdersService.get_all_orders(db)   
+    return await OrdersService.get_all_orders(db)   
 
 # Get Order By ID
 @orders.get(
@@ -28,7 +28,7 @@ async def get_products(db: Session = Depends(get_db)):
         response_model=OrderOut, 
         status_code=status.HTTP_200_OK)
 async def get_order(id: int, db: Session = Depends(get_db)):
-    return OrdersService.get_order(db, id)
+    return await OrdersService.get_order(db, id)
 
 # Create New Order
 @orders.post(
@@ -37,7 +37,7 @@ async def get_order(id: int, db: Session = Depends(get_db)):
         response_model=OrderOut, 
         status_code=status.HTTP_201_CREATED)
 async def create_order(order: OrderCreate, db: Session = Depends(get_db)):
-    return OrdersService.create_order(db, order)
+    return await OrdersService.create_order(db, order)
 
 # Update Existing Order By ID
 @orders.put(
@@ -46,7 +46,7 @@ async def create_order(order: OrderCreate, db: Session = Depends(get_db)):
         response_model=OrderOut, 
         status_code=status.HTTP_200_OK)
 async def update_order(id: int, updated_order: OrderUpdate, db: Session = Depends(get_db)):
-    return OrdersService.update_order(db, id, updated_order)
+    return await OrdersService.update_order(db, id, updated_order)
 
 # Delete Order By ID
 @orders.delete(
@@ -55,4 +55,4 @@ async def update_order(id: int, updated_order: OrderUpdate, db: Session = Depend
         response_model=OrderOutDelete, 
         status_code=status.HTTP_200_OK)
 async def delete_order(id: int, db: Session = Depends(get_db)):
-    return OrdersService.delete_order(db, id)
+    return await OrdersService.delete_order(db, id)

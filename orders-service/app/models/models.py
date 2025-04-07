@@ -8,11 +8,12 @@ from app.db.session import Base
 
 class Order(Base):
     __tablename__ = 'orders'
+    __table_args__ = {'schema': 'orders'}
 
     id = Column('id', Integer, primary_key=True)
     user_id = Column('user_id', Integer)
     status = Column('status', String(20))
-    total_amount = Column('total_price', Float)
+    total_amount = Column('total_amount', Float)
     created_at = Column('created_at', DateTime)
     updated_at = Column('updated_at', DateTime)
 
@@ -27,8 +28,10 @@ class Order(Base):
 
 class OrderItem(Base):
     __tablename__ = 'order_items'
+    __table_args__ = {'schema': 'orders'}
+    
     id = Column('id', Integer, primary_key=True)
-    order_id = Column('order_id', Integer, ForeignKey("orders.id", ondelete="CASCADE"), nullable=False)
+    order_id = Column('order_id', Integer, ForeignKey("orders.orders.id", ondelete="CASCADE"), nullable=False)
     product_id = Column('product_id', Integer)
     quantity = Column('quantity', Integer)
     subtotal = Column('subtotal', Float)

@@ -5,6 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 #from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 
+# Используем тот же URL, что и в alembic.ini
 DATABASE_URL = os.getenv('DATABASE_URI')
 
 #engine = create_async_engine(DATABASE_URL, echo=True)

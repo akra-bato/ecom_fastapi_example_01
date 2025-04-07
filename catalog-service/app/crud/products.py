@@ -5,20 +5,20 @@ from app.utils.responses import ResponseHandler
 
 class ProductsService:
     @staticmethod
-    def get_all_products(db: Session):
+    async def get_all_products(db: Session):
         products = db.query(Product).order_by(Product.id.asc()).all()
         message = f"Page with products"
         return ResponseHandler.success(message, products)
 
     @staticmethod
-    def get_product(db: Session, product_id: int):
+    async def get_product(db: Session, product_id: int):
         product = db.query(Product).filter(Product.id == product_id).first()
         if not product:
             ResponseHandler.not_found_error("Product", product_id)
         return ResponseHandler.get_single_success(product.name, product_id, product)
 
     @staticmethod
-    def create_product(db: Session, product: ProductBase):
+    async def create_product(db: Session, product: ProductBase):
         category_exists = db.query(Category).filter(Category.id == product.category_id).first()
         if not category_exists:
             ResponseHandler.not_found_error("Category", product.category_id)
@@ -30,7 +30,7 @@ class ProductsService:
         return ResponseHandler.create_success(db_product.name, db_product.id, db_product)
 
     @staticmethod
-    def update_product(db: Session, product_id: int, updated_product: ProductUpdate):
+    async def update_product(db: Session, product_id: int, updated_product: ProductUpdate):
         db_product = db.query(Product).filter(Product.id == product_id).first()
         if not db_product:
             ResponseHandler.not_found_error("Product", product_id)
@@ -44,7 +44,7 @@ class ProductsService:
         return ResponseHandler.update_success(db_product.name, db_product.id, db_product)
 
     @staticmethod
-    def delete_product(db: Session, product_id: int):
+    async def delete_product(db: Session, product_id: int):
         db_product = db.query(Product).filter(Product.id == product_id).first()
         if not db_product:
             ResponseHandler.not_found_error("Product", product_id)

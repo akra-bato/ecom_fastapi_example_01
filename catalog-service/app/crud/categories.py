@@ -5,19 +5,19 @@ from app.utils.responses import ResponseHandler
 
 class CategoryService:
     @staticmethod
-    def get_all_categories(db: Session):
+    async def get_all_categories(db: Session):
         categories = db.query(Category).order_by(Category.id.asc()).all()
         return {"message": f"Page with categories", "data": categories}
 
     @staticmethod
-    def get_category(db: Session, category_id: int):
+    async def get_category(db: Session, category_id: int):
         category = db.query(Category).filter(Category.id == category_id).first()
         if not category:
             ResponseHandler.not_found_error("Category", category_id)
         return ResponseHandler.get_single_success(category.name, category_id, category)
 
     @staticmethod
-    def create_category(db: Session, category: CategoryCreate):
+    async def create_category(db: Session, category: CategoryCreate):
         category_dict = category.dict()
         db_category = Category(**category_dict)
         db.add(db_category)
@@ -26,7 +26,7 @@ class CategoryService:
         return ResponseHandler.create_success(db_category.name, db_category.id, db_category)
 
     @staticmethod
-    def update_category(db: Session, category_id: int, updated_category: CategoryUpdate):
+    async def update_category(db: Session, category_id: int, updated_category: CategoryUpdate):
         db_category = db.query(Category).filter(Category.id == category_id).first()
         if not db_category:
             ResponseHandler.not_found_error("Category", category_id)
@@ -39,7 +39,7 @@ class CategoryService:
         return ResponseHandler.update_success(db_category.name, db_category.id, db_category)
 
     @staticmethod
-    def delete_category(db: Session, category_id: int):
+    async def delete_category(db: Session, category_id: int):
         db_category = db.query(Category).filter(Category.id == category_id).first()
         if not db_category:
             ResponseHandler.not_found_error("Category", category_id)

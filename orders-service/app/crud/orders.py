@@ -5,40 +5,43 @@ from app.utils.responses import ResponseHandler
 from sqlalchemy.orm import joinedload
 #from app.core.security import get_current_user
 
-from shared.utils import fetch_category_info, fetch_product_info
+from shared.utils import fetch_product_info
 
 class OrdersService:
     @staticmethod
-    def get_all_orders(db: Session):
+    async def get_all_orders(db: Session):
         orders = db.query(Order).order_by(Order.id.asc()).all()
         message = f"Page with orders"
         return ResponseHandler.success(message, orders)
 
     @staticmethod
-    def get_order(db: Session, order_id: int):
+    async def get_order(db: Session, order_id: int):
         order = db.query(Order).filter(Order.id == order_id).first()
         if not order:
             ResponseHandler.not_found_error("Order", order_id)
         return ResponseHandler.get_single_success("order", order_id, order)
 
     @staticmethod
-    def create_order(db: Session, order: OrderCreate):
-        category = fetch_category_info(order.category_id)
-        if not category:
-            ResponseHandler.not_found_error("Category", order.category_id)
+    async def create_order(db: Session, order: OrderCreate):
         order_dict = order.model_dump()
-
         order_items_data = order_dict.pop("order_items", [])
         order_items = []
+        total_amount = 0
         for item_data in order_items_data:
+            print("Item data: ", item_data)
             product_id = item_data['product_id']
             quantity = item_data['quantity']
-            product = fetch_product_info(product_id)
+            product_id = item_data['product_id']
+            product = await fetch_product_info(product_id)
             if not product:
                 ResponseHandler.not_found_error("Product", product_id)
-
-            subtotal = quantity * product.price
-            order_item = OrderItem(product_id=product_id, quantity=quantity, subtotal=subtotal)
+            price = product["data"]["price"]
+            subtotal = quantity * price
+            order_item = OrderItem(
+                product_id=product_id, 
+                quantity=quantity, 
+                subtotal=subtotal
+            )
             total_amount += subtotal
 
             order_items.append(order_item)
@@ -49,27 +52,23 @@ class OrdersService:
         return ResponseHandler.create_success("Order", db_order.id, db_order)
 
     @staticmethod
-    def update_order(db: Session, order_id: int, updated_order: OrderUpdate):
+    async def update_order(db: Session, order_id: int, updated_order: OrderUpdate):
         db_order = db.query(Order).filter(Order.id == order_id).first()
         if not db_order:
             ResponseHandler.not_found_error("Order", order_id)
-
-        category = fetch_category_info(updated_order.category_id)
-        if not category:
-            ResponseHandler.not_found_error("Category", updated_order.category_id)
        
         db.query(OrderItem).filter(OrderItem.order_id == order_id).delete()
 
         for item in updated_order.order_items:
             product_id = item.product_id
             quantity = item.quantity 
-
-            product = fetch_product_info(product_id)
+            product_id = item.product_id
+            product = await fetch_product_info(product_id)
             if not product:
                 ResponseHandler.not_found_error("Product", product_id)
-
-            subtotal = quantity * product.price
-
+            print("Product: ", product)
+            price = product["data"]["price"]
+            subtotal = quantity * price
             order_item = OrderItem(
                 order_id=order_id,
                 product_id=product_id,
@@ -85,7 +84,7 @@ class OrdersService:
         return ResponseHandler.update_success("Order", db_order.id, db_order)
 
     @staticmethod
-    def delete_order(db: Session, order_id: int):
+    async def delete_order(db: Session, order_id: int):
         db_order = (
             db.query(Order)
             .options(joinedload(Order.cart_items).joinedload(OrderItem.product))
