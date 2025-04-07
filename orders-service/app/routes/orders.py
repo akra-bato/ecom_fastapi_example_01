@@ -1,76 +1,58 @@
-from fastapi import APIRouter, HTTPException
-#from fastapi import Depends, Query
-from typing import List
-import httpx
-#from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, Query, status
+from sqlalchemy.orm import Session
 
-from app.db.session import database
-from app.models.models import Orders
-#from app.db.session import get_db
-from app.schemas.orders import OrderIn, OrderOut, OrderUpdate
+from app.db.session import get_db
 
+from app.schemas.orders import OrderCreate, OrderOut, OrdersOut, OrderOutDelete, OrderUpdate
+from app.crud.orders import OrdersService
+
+from app.models.models import Order
+#from app.core.security import check_admin_role
 from shared.utils import fetch_category_info
 
 orders = APIRouter(prefix='/api/v1/orders', tags=['orders'])
 
 # Get All Orders
-@orders.get('/orders/', response_model=List[OrderOut])
-async def get_orders():
-    query = Orders.__table__.select()
-    return await database.fetch_all(query=query)
+@orders.get(
+        '/orders/', 
+        summary="Get All Orders",
+        response_model=OrdersOut, 
+        status_code=status.HTTP_200_OK)
+async def get_products(db: Session = Depends(get_db)):
+    return OrdersService.get_all_orders(db)   
 
 # Get Order By ID
-@orders.get('/orders/{id}/', response_model=OrderOut)
-async def get_product(id: int):
-    query = Orders.__table__.select().where(Orders.__table__.c.id == id)
-    product = await database.fetch_one(query=query)
-    if not product:
-        raise HTTPException(status_code=404, detail="Order not found")
-    return product
+@orders.get(
+        '/orders/{id}/', 
+        summary="Get Order By ID",
+        response_model=OrderOut, 
+        status_code=status.HTTP_200_OK)
+async def get_order(id: int, db: Session = Depends(get_db)):
+    return OrdersService.get_order(db, id)
 
 # Create New Order
-@orders.post('/orders/', response_model=OrderOut, status_code=201)
-async def create_product(payload: OrderIn):
-    category_id = payload.category_id
-    try:
-        category = await fetch_category_info(category_id)
-    except httpx.HTTPStatusError:
-        raise HTTPException(status_code=404, detail=f"Category {category_id} not found")
-    query = Orders.__table__.insert().values(**payload.dict())
-    product_id = await database.execute(query=query)
-    response = {
-        'id': product_id,
-        **payload.dict()
-    }
-    return response
+@orders.post(
+        '/orders/', 
+        summary="Create New Order",
+        response_model=OrderOut, 
+        status_code=status.HTTP_201_CREATED)
+async def create_order(order: OrderCreate, db: Session = Depends(get_db)):
+    return OrdersService.create_order(db, order)
 
 # Update Existing Order By ID
-@orders.put('/orders/{id}/', response_model=OrderOut, status_code=200)
-async def update_product(id: int, payload: OrderIn):
-    query = Orders.__table__.select().where(Orders.__table__.c.id == id)
-    product = await database.fetch_one(query=query)
-    if not product:
-        raise HTTPException(status_code=404, detail="Order not found")
-    category_id = payload.category_id
-    try:
-        category = await fetch_category_info(category_id)
-    except httpx.HTTPStatusError:
-        raise HTTPException(status_code=404, detail=f"Category {category_id} not found")
-    query = Orders.__table__.update().where(Orders.__table__.c.id == id).values(**payload.dict())
-    await database.execute(query=query) 
-    response = {
-        'id': id,
-        **payload.dict()
-    }
-    return response
+@orders.put(
+        '/orders/{id}/', 
+        summary="Update Existing Order By ID",
+        response_model=OrderOut, 
+        status_code=status.HTTP_200_OK)
+async def update_order(id: int, updated_order: OrderUpdate, db: Session = Depends(get_db)):
+    return OrdersService.update_order(db, id, updated_order)
 
 # Delete Order By ID
-@orders.delete('/orders/{id}/', status_code=204)
-async def delete_product(id: int):
-    query = Orders.__table__.select().where(Orders.__table__.c.id == id)
-    product = await database.fetch_one(query=query)
-    if not product:
-        raise HTTPException(status_code=404, detail="Order not found")
-    query = Orders.__table__.delete().where(Orders.__table__.c.id == id)
-    await database.execute(query=query)    
-    return None
+@orders.delete(
+        '/orders/{id}/', 
+        summary="Delete Order By ID",
+        response_model=OrderOutDelete, 
+        status_code=status.HTTP_200_OK)
+async def delete_order(id: int, db: Session = Depends(get_db)):
+    return OrdersService.delete_order(db, id)

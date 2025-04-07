@@ -1,20 +1,58 @@
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import List, ClassVar
 
-class OrderItemIn(BaseModel):
-    order_id: int
+
+# Base Models
+class BaseConfig:
+    from_attributes = True
+
+
+class OrderItemBase(BaseModel):
+    id: int
     product_id: int
     quantity: int
     price_at_moment: float
 
+    class Config(BaseConfig):
+        pass
 
-class OrderItemOut(OrderItemIn):
-    id: int
+
+# Create Order Item
+class OrderItemCreate(BaseModel):
+    product_id: int
+    quantity: int
+    price_at_moment: float
+
+    class Config(BaseConfig):
+        pass    
+    
+
+# Update Order Item
+class OrderItemUpdate(OrderItemCreate):
+    pass
 
 
-class OrderItemUpdate(OrderItemIn):
-    order_id: Optional[int] = None
-    product_id: Optional[int] = None
-    quantity: Optional[int] = None
-    price_at_moment: Optional[float] = None
+# Get Order Items
+class OrderItemOut(BaseModel):
+    message: str
+    data: OrderItemBase
 
+    class Config(BaseConfig):
+        pass  
+
+
+class OrderItemsOut(BaseModel):
+    message: str
+    data: List[OrderItemBase]
+    
+    class Config(BaseConfig):
+        pass 
+
+
+# Delete Order Item
+class OrderItemDelete(OrderItemBase):
+    pass
+
+class OrderItemOutDelete(BaseModel):
+    message: str
+    data: OrderItemDelete

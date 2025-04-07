@@ -8,6 +8,7 @@ class BaseConfig:
 
 
 class ProductBase(BaseModel):
+    id: int
     name: str
     price: float
     category_id: int
