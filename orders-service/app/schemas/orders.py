@@ -12,7 +12,7 @@ class OrderBase(BaseModel):
     id: int
     user_id: int
     status: str
-    total_price: float
+    total_sum: float
     created_at: datetime
     updated_at: datetime
     order_items: List[OrderItemBase]
@@ -33,7 +33,7 @@ class OrderOutBase(BaseModel):
     id: int
     user_id: int
     status: str
-    total_price: float
+    total_sum: float
     created_at: datetime
     updated_at: datetime
     order_items: List[OrderItemBase]

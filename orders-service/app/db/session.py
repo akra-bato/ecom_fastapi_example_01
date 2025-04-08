@@ -5,8 +5,6 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 #from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 
-#from databases import Database
-
 # Используем тот же URL, что и в alembic.ini
 DATABASE_URL = os.getenv('DATABASE_URI')
 
@@ -25,7 +23,6 @@ def get_db() -> Generator:
     finally:
         db.close()
 
-#database = Database(DATABASE_URL)
 # AsyncSessionLocal = sessionmaker(
 #     engine, class_=AsyncSession, expire_on_commit=False
 # )

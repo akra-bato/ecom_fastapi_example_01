@@ -13,7 +13,7 @@ class Order(Base):
     id = Column('id', Integer, primary_key=True)
     user_id = Column('user_id', Integer)
     status = Column('status', String(20))
-    total_amount = Column('total_amount', Float)
+    total_sum = Column('total_sum', Float)
     created_at = Column('created_at', DateTime)
     updated_at = Column('updated_at', DateTime)
 
@@ -22,7 +22,7 @@ class Order(Base):
 
     def __str__(self):
         return f'ID : {self.id}\tUser ID : {self.user_id}\tStatus : {self.status}' \
-               f'\tTotal price : {self.total_amount}' \
+               f'\tTotal price : {self.total_sum}' \
                f'\tUser ID : {self.user_id}\tStatus : {self.status}'  
 
 
