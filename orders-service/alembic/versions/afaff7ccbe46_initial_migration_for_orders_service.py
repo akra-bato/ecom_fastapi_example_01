@@ -28,7 +28,7 @@ def upgrade() -> None:
         sa.Column('id', sa.Integer(), nullable=False),
         sa.Column('user_id', sa.Integer(), nullable=True),
         sa.Column('status', sa.String(length=20), nullable=True),
-        sa.Column('total_amount', sa.Float(), nullable=True),
+        sa.Column('total_sum', sa.Float(), nullable=True),
         sa.Column('created_at', sa.DateTime(), nullable=True),
         sa.Column('updated_at', sa.DateTime(), nullable=True),
         sa.PrimaryKeyConstraint('id'),
