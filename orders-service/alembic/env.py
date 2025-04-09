@@ -44,6 +44,8 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        version_table='alembic_version',
+        version_table_schema='orders'
     )
 
     with context.begin_transaction():

@@ -21,7 +21,6 @@ class OrderItemBase(BaseModel):
 class OrderItemCreate(BaseModel):
     product_id: int
     quantity: int
-    subtotal: float
 
     class Config(BaseConfig):
         pass    

@@ -1,6 +1,7 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, validator
 from typing import List, ClassVar
 from app.schemas.categories import CategoryBase
+
 
 # Base Models
 class BaseConfig:
@@ -10,6 +11,13 @@ class BaseConfig:
 class ProductBase(BaseModel):
     id: int
     name: str
+    
+    @validator("price", pre="True")
+    def validate_price(cls, v):
+        if v <= 0:
+            raise ValueError("price should be positive value")
+        return v
+    
     price: float
     category_id: int
     category: CategoryBase

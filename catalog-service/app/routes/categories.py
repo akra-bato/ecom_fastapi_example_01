@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, status
-from sqlalchemy.orm import Session
+#from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db
 from app.schemas.categories import CategoryCreate, CategoryOut, CategoriesOut, CategoryOutDelete, CategoryUpdate
@@ -14,7 +15,7 @@ categories = APIRouter(prefix='/api/v1/catalog', tags=['categories'])
         summary="Get All Categories",
         response_model=CategoriesOut,
         status_code=status.HTTP_200_OK)
-async def get_all_categories(db: Session = Depends(get_db)):
+async def get_all_categories(db: AsyncSession = Depends(get_db)):
     return await CategoryService.get_all_categories(db)
 
 # Get Category By ID
@@ -23,7 +24,7 @@ async def get_all_categories(db: Session = Depends(get_db)):
         summary="Get Category By ID",
         response_model=CategoryOut,
         status_code=status.HTTP_200_OK)
-async def get_category(id: int, db: Session = Depends(get_db)):
+async def get_category(id: int, db: AsyncSession = Depends(get_db)):
     return await CategoryService.get_category(db, id)
 
 # Create New Category
@@ -32,7 +33,7 @@ async def get_category(id: int, db: Session = Depends(get_db)):
         summary="Create New Category",
         response_model=CategoryOut, 
         status_code=status.HTTP_201_CREATED)
-async def create_category(category: CategoryCreate, db: Session = Depends(get_db)):
+async def create_category(category: CategoryCreate, db: AsyncSession = Depends(get_db)):
     return await CategoryService.create_category(db, category)
 
 # Update Existing Category By ID
@@ -41,7 +42,7 @@ async def create_category(category: CategoryCreate, db: Session = Depends(get_db
         summary="Update Existing Category By ID",
         response_model=CategoryOut, 
         status_code=status.HTTP_200_OK)
-async def update_category(id: int, updated_category: CategoryUpdate, db: Session = Depends(get_db)):
+async def update_category(id: int, updated_category: CategoryUpdate, db: AsyncSession = Depends(get_db)):
     return await CategoryService.update_category(db, id, updated_category)
 
 # Delete Category By ID
@@ -50,5 +51,5 @@ async def update_category(id: int, updated_category: CategoryUpdate, db: Session
         summary="Delete Category By ID",
         response_model=CategoryOutDelete, 
         status_code=status.HTTP_200_OK)
-async def delete_category(id: int, db: Session = Depends(get_db)):
+async def delete_category(id: int, db: AsyncSession = Depends(get_db)):
     return await CategoryService.delete_category(db, id)

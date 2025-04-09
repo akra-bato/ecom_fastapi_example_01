@@ -1,4 +1,6 @@
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.schemas.orders import OrderCreate, OrderUpdate
 from app.models.models import Order, OrderItem
 from app.utils.responses import ResponseHandler
@@ -10,21 +12,25 @@ from shared.utils import fetch_product_info
 
 class OrdersService:
     @staticmethod
-    async def get_all_orders(db: Session):
-        orders = db.query(Order).order_by(Order.id.asc()).all()
+    async def get_all_orders(db: AsyncSession):
+        query = select(Order).order_by(Order.id.asc())
+        result = await db.execute(query)
+        orders = result.scalars().all()        
         message = f"Page with orders"
         return ResponseHandler.success(message, orders)
 
     @staticmethod
-    async def get_order(db: Session, order_id: int):
+    async def get_order(db: AsyncSession, order_id: int):
         try:
-            order = db.query(Order).filter(Order.id == order_id).first()
+            query = select(Order).filter(Order.id == order_id)
+            result = await db.execute(query)
+            order = result.scalars().first()
         except httpx.HTTPStatusError:
             ResponseHandler.not_found_error("Order", order_id)       
         return ResponseHandler.get_single_success("order", order_id, order)
 
     @staticmethod
-    async def create_order(db: Session, order: OrderCreate):
+    async def create_order(db: AsyncSession, order: OrderCreate):
         order_dict = order.model_dump()
         order_items_data = order_dict.pop("order_items", [])
         order_items = []
@@ -48,19 +54,21 @@ class OrdersService:
             total_sum += subtotal
 
             order_items.append(order_item)
-        db_order = Order(order_items=order_items, total_sum=total_sum, **order_dict)
-        db.add(db_order)
-        db.commit()
-        db.refresh(db_order)
-        return ResponseHandler.create_success("Order", db_order.id, db_order)
+        order = Order(order_items=order_items, total_sum=total_sum, **order_dict)
+        await db.add(order)
+        await db.commit()
+        await db.refresh(order)
+        return ResponseHandler.create_success("Order", order.id, order)
 
     @staticmethod
-    async def update_order(db: Session, order_id: int, updated_order: OrderUpdate):
+    async def update_order(db: AsyncSession, order_id: int, updated_order: OrderUpdate):
         try:
-            db_order = db.query(Order).filter(Order.id == order_id).first()
+            query = select(Order).filter(Order.id == order_id)
+            result = await db.execute(query)
+            order = result.scalars().first()
         except httpx.HTTPStatusError:
-            ResponseHandler.not_found_error("Order", order_id)        
-        db.query(OrderItem).filter(OrderItem.order_id == order_id).delete()
+            ResponseHandler.not_found_error("Order", order_id)       
+        await db.delete(order)
 
         for item in updated_order.order_items:
             product_id = item.product_id
@@ -79,27 +87,29 @@ class OrdersService:
                 quantity=quantity,
                 subtotal=subtotal
             )
-            db.add(order_item)
+            await db.add(order_item)
 
-        db_order.total_sum = sum(item.subtotal for item in db_order.order_items)
+        order.total_sum = sum(item.subtotal for item in order.order_items)
 
-        db.commit()
-        db.refresh(db_order)
-        return ResponseHandler.update_success("Order", db_order.id, db_order)
+        await db.commit()
+        await db.refresh(order)
+        return ResponseHandler.update_success("Order", order.id, order)
 
     @staticmethod
-    async def delete_order(db: Session, order_id: int):
+    async def delete_order(db: AsyncSession, order_id: int):
         try:
-            db_order = (
-                db.query(Order)
-                .options(joinedload(Order.cart_items).joinedload(OrderItem.product))
-                .filter(Order.id == order_id, Order.user_id == order_id)
-                .first()
+            query = (
+                select(Order)
+                .options(joinedload(Order.order_items))
+                .filter(Order.id == order_id)
             )
+            result = await db.execute(query)
+            order = result.scalars().first()
+            print("Order to delete: ", order)
         except httpx.HTTPStatusError:
             ResponseHandler.not_found_error("Order", order_id)  
-        for order_item in db_order.order_items:
-            db.delete(order_item)
-        db.delete(db_order)
-        db.commit()
-        return ResponseHandler.delete_success("Order", order_id, db_order)    
+        for order_item in order.order_items:
+            await db.delete(order_item)
+        await db.delete(order)
+        await db.commit()
+        return ResponseHandler.delete_success("Order", order_id, order)    

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, status
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db
 from app.schemas.products import ProductCreate, ProductOut, ProductsOut, ProductOutDelete, ProductUpdate
@@ -14,7 +14,7 @@ products = APIRouter(prefix='/api/v1/catalog', tags=['products'])
         summary="Get All Products",
         response_model=ProductsOut, 
         status_code=status.HTTP_200_OK)
-async def get_products(db: Session = Depends(get_db)):
+async def get_products(db: AsyncSession = Depends(get_db)):
     return await ProductsService.get_all_products(db)   
 
 # Get Product By ID
@@ -23,7 +23,7 @@ async def get_products(db: Session = Depends(get_db)):
         summary="Get Product By ID",
         response_model=ProductOut, 
         status_code=status.HTTP_200_OK)
-async def get_product(id: int, db: Session = Depends(get_db)):
+async def get_product(id: int, db: AsyncSession = Depends(get_db)):
     return await ProductsService.get_product(db, id)
 
 # Create New Product
@@ -32,7 +32,7 @@ async def get_product(id: int, db: Session = Depends(get_db)):
         summary="Create New Product",
         response_model=ProductOut, 
         status_code=status.HTTP_201_CREATED)
-async def create_product(product: ProductCreate, db: Session = Depends(get_db)):
+async def create_product(product: ProductCreate, db: AsyncSession = Depends(get_db)):
     return await ProductsService.create_product(db, product)
 
 # Update Existing Product By ID
@@ -41,7 +41,7 @@ async def create_product(product: ProductCreate, db: Session = Depends(get_db)):
         summary="Update Existing Product By ID",
         response_model=ProductOut, 
         status_code=status.HTTP_200_OK)
-async def update_product(id: int, updated_product: ProductUpdate, db: Session = Depends(get_db)):
+async def update_product(id: int, updated_product: ProductUpdate, db: AsyncSession = Depends(get_db)):
     return await ProductsService.update_product(db, id, updated_product)
 
 # Delete Product By ID
@@ -50,5 +50,5 @@ async def update_product(id: int, updated_product: ProductUpdate, db: Session = 
         summary="Delete Product By ID",
         response_model=ProductOutDelete, 
         status_code=status.HTTP_200_OK)
-async def delete_product(id: int, db: Session = Depends(get_db)):
+async def delete_product(id: int, db: AsyncSession = Depends(get_db)):
     return await ProductsService.delete_product(db, id)

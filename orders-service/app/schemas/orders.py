@@ -36,6 +36,7 @@ class OrderOutBase(BaseModel):
     total_sum: float
     created_at: datetime
     updated_at: datetime
+    total_sum: float
     order_items: List[OrderItemBase]
 
     class Config(BaseConfig):
