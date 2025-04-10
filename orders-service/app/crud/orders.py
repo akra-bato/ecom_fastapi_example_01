@@ -13,16 +13,22 @@ from shared.utils import fetch_product_info
 class OrdersService:
     @staticmethod
     async def get_all_orders(db: AsyncSession):
-        query = select(Order).order_by(Order.id.asc())
+        query = (
+            select(Order)
+            .order_by(Order.id.asc())
+        )
         result = await db.execute(query)
-        orders = result.scalars().all()        
+        orders = result.unique().scalars().all()        
         message = f"Page with orders"
         return ResponseHandler.success(message, orders)
 
     @staticmethod
     async def get_order(db: AsyncSession, order_id: int):
         try:
-            query = select(Order).filter(Order.id == order_id)
+            query = (
+                select(Order)
+                .filter(Order.id == order_id)
+            )
             result = await db.execute(query)
             order = result.scalars().first()
         except httpx.HTTPStatusError:
@@ -46,6 +52,7 @@ class OrdersService:
                 ResponseHandler.not_found_error("Product", product_id)             
             price = product["data"]["price"]
             subtotal = quantity * price
+            print("Order item with id: ", product_id, " price: ", price, " quantity: ", quantity)
             order_item = OrderItem(
                 product_id=product_id, 
                 quantity=quantity, 
@@ -55,7 +62,7 @@ class OrdersService:
 
             order_items.append(order_item)
         order = Order(order_items=order_items, total_sum=total_sum, **order_dict)
-        await db.add(order)
+        db.add(order)
         await db.commit()
         await db.refresh(order)
         return ResponseHandler.create_success("Order", order.id, order)
@@ -63,7 +70,10 @@ class OrdersService:
     @staticmethod
     async def update_order(db: AsyncSession, order_id: int, updated_order: OrderUpdate):
         try:
-            query = select(Order).filter(Order.id == order_id)
+            query = (
+                select(Order)
+                .filter(Order.id == order_id)
+            )
             result = await db.execute(query)
             order = result.scalars().first()
         except httpx.HTTPStatusError:
@@ -87,7 +97,7 @@ class OrdersService:
                 quantity=quantity,
                 subtotal=subtotal
             )
-            await db.add(order_item)
+            db.add(order_item)
 
         order.total_sum = sum(item.subtotal for item in order.order_items)
 

@@ -8,14 +8,20 @@ from app.utils.responses import ResponseHandler
 class CategoryService:
     @staticmethod
     async def get_all_categories(db: AsyncSession):
-        query = select(Category).order_by(Category.id.asc())
+        query = (
+            select(Category)
+            .order_by(Category.id.asc())
+        )
         result = await db.execute(query)
-        categories = result.scalars().all()        
+        categories = result.unique().scalars().all()        
         return {"message": f"Page with categories", "data": categories}
  
     @staticmethod
     async def get_category(db: AsyncSession, category_id: int):
-        query = select(Category).filter(Category.id == category_id)
+        query = (
+            select(Category)
+            .filter(Category.id == category_id)
+        )
         result = await db.execute(query)
         category = result.scalars().first()
         if not category:
@@ -26,7 +32,7 @@ class CategoryService:
     async def create_category(db: AsyncSession, category: CategoryCreate):
         category_dict = category.dict()
         db_category = Category(**category_dict)
-        await db.add(db_category)
+        db.add(db_category)
         await db.commit()
         await db.refresh(db_category)
         return ResponseHandler.create_success(db_category.name, db_category.id, db_category)
@@ -48,7 +54,10 @@ class CategoryService:
 
     @staticmethod
     async def delete_category(db: AsyncSession, category_id: int):
-        query = select(Category).filter(Category.id == category_id)
+        query = (
+            select(Category)
+            .filter(Category.id == category_id)
+        )
         result = await db.execute(query)
         category = result.scalars().first()  
         if not category:

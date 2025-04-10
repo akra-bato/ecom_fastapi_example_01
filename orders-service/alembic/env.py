@@ -1,11 +1,8 @@
 from logging.config import fileConfig
-
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
-
+from sqlalchemy import engine_from_config, pool
 from alembic import context
-
 from app.models.models import Base
+from sqlalchemy.sql import text
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -18,7 +15,17 @@ if config.config_file_name is not None:
 
 # add your model's MetaData object here
 # for 'autogenerate' support
+# from myapp import mymodel
+# target_metadata = mymodel.Base.metadata
 target_metadata = Base.metadata
+
+def get_url():
+    return "postgresql://vladberries_db_username:vladberries_db_password@vladberries_db:5432/vladberries_db_dev"
+
+def include_object(object, name, type_, reflected, compare_to):
+    if type_ == "table":
+        return object.schema == "orders"
+    return True
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
@@ -38,14 +45,15 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = config.get_main_option("sqlalchemy.url")
+    url = get_url()
     context.configure(
         url=url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
-        version_table='alembic_version',
-        version_table_schema='orders'
+        include_schemas=True,
+        version_table_schema="orders",
+        include_object=include_object
     )
 
     with context.begin_transaction():
@@ -60,15 +68,21 @@ def run_migrations_online() -> None:
 
     """
     connectable = engine_from_config(
-        config.get_section(config.config_ini_section),
+        config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
 
     with connectable.connect() as connection:
+        connection.execute(text('CREATE SCHEMA IF NOT EXISTS orders'))
+        connection.commit()
+        
         context.configure(
             connection=connection,
-            target_metadata=target_metadata
+            target_metadata=target_metadata,
+            include_schemas=True,
+            version_table_schema="orders",
+            include_object=include_object
         )
 
         with context.begin_transaction():
