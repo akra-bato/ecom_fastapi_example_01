@@ -11,10 +11,10 @@ class Order(Base):
     __table_args__ = {'schema': 'orders'}
 
     id = Column('id', Integer, primary_key=True, nullable=False)
-    user_id = Column('user_id', Integer, nullable=True)
-    status = Column('status', String(20), nullable=True)
+    user_id = Column('user_id', Integer, nullable=False)
+    status = Column('status', String(20), nullable=False)
     total_sum = Column('total_sum', Float, nullable=False)
-    created_at = Column('created_at', DateTime, nullable=True)
+    created_at = Column('created_at', DateTime, nullable=False)
     updated_at = Column('updated_at', DateTime, nullable=True)
 
     # Relationship with order item
@@ -33,7 +33,7 @@ class OrderItem(Base):
     id = Column('id', Integer, primary_key=True, nullable=False)
     order_id = Column('order_id', Integer, ForeignKey("orders.orders.id", ondelete="CASCADE"), nullable=False)
     product_id = Column('product_id', Integer, nullable=False)
-    price_at_time = Column('price_at_time', Float, nullable=True)
+    price_at_time = Column('price_at_time', Float, nullable=False)
     quantity = Column('quantity', Integer, nullable=False)
     subtotal = Column('subtotal', Float, nullable=False)
 
