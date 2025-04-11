@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Depends, Query, status
-#from sqlalchemy.orm import Session
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db

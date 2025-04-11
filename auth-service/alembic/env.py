@@ -1,11 +1,8 @@
 from logging.config import fileConfig
-
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
-
+from sqlalchemy import engine_from_config, pool
 from alembic import context
-
 from app.models.models import Base
+from sqlalchemy.sql import text
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -21,6 +18,14 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
 target_metadata = Base.metadata
+
+def get_url():
+    return "postgresql://vladberries_db_username:vladberries_db_password@vladberries_db:5432/vladberries_db_dev"
+
+def include_object(object, name, type_, reflected, compare_to):
+    if type_ == "table":
+        return object.schema == "catalog"
+    return True
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
@@ -40,12 +45,15 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = config.get_main_option("sqlalchemy.url")
+    url = get_url()
     context.configure(
         url=url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        include_schemas=True,
+        version_table_schema="catalog",
+        include_object=include_object
     )
 
     with context.begin_transaction():
@@ -66,8 +74,15 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
+        connection.execute(text('CREATE SCHEMA IF NOT EXISTS catalog'))
+        connection.commit()
+        
         context.configure(
-            connection=connection, target_metadata=target_metadata
+            connection=connection,
+            target_metadata=target_metadata,
+            include_schemas=True,
+            version_table_schema="catalog",
+            include_object=include_object
         )
 
         with context.begin_transaction():

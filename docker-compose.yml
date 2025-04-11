@@ -1,6 +1,22 @@
 services:
+  auth_service:
+    container_name: auth_service
+    restart: always
+    build: ./auth-service
+    volumes:
+      - ./auth-service/:/app/
+      - ./shared/:/app/shared/
+    ports:
+      - ${AUTH_SERVICE_PORT}:${AUTH_SERVICE_INTERNAL_PORT}
+    environment:
+      - DATABASE_URI=${DATABASE_URI}
+      - AUTH_SERVICE_URL=${AUTH_SERVICE_URL}
+    depends_on:
+      - vladberries_db
+
   catalog_service:
     container_name: catalog_service
+    restart: always
     build: ./catalog-service
     volumes:
       - ./catalog-service/:/app/
@@ -16,6 +32,7 @@ services:
   orders_service:
     container_name: orders_service
     build: ./orders-service
+    restart: always
     volumes:
       - ./orders-service/:/app/
       - ./shared/:/app/shared/
@@ -44,6 +61,7 @@ services:
   mongodb:
     container_name: mongodb
     image: mongo:latest
+    restart: always
     volumes:
       - ./mongodb/cnf/:/etc/mongo/
       - mongo_data:/data/db
@@ -53,6 +71,7 @@ services:
 
   reviews_service:
     container_name: reviews_service
+    restart: always
     build: ./reviews-service
     volumes:
       - ./reviews-service/:/app/
@@ -68,11 +87,13 @@ services:
   nginx_v1:
     container_name: nginx_v1
     image: nginx:latest
+    restart: always
     ports:
       - "${NGINX_PORT}:${NGINX_INTERNAL_PORT}"
     volumes:
       - ./nginx_config.conf:/etc/nginx/conf.d/default.conf
     depends_on:
+      - auth_service
       - catalog_service
       - orders_service
       - reviews_service

@@ -1,5 +1,5 @@
-from sqlalchemy import (create_engine, MetaData, Table, Column, 
-                        ForeignKey, Integer, Float, String, DateTime, ARRAY)
+from sqlalchemy import (Column, ForeignKey, Enum,
+                        Integer, Float, String, DateTime, ARRAY)
 from sqlalchemy.orm import relationship
 
 from app.db.session import Base
