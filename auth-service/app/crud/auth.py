@@ -1,7 +1,8 @@
 from fastapi import HTTPException, Depends, status
 from fastapi.security.oauth2 import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-# from sqlalchemy.orm import Session
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.models.models import User
 from app.db.session import get_db
 from app.core.security import verify_password, get_user_token, get_token_payload
@@ -24,7 +25,6 @@ class AuthService:
         )
         result = await db.execute(query)
         user = result.scalars().first()    
-        # user = db.query(User).filter(User.username == user_credentials.username).first()
         if not user:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid Credentials")
 
@@ -56,7 +56,6 @@ class AuthService:
         )
         result = await db.execute(query)
         user = result.scalars().first()        
-        # user = db.query(User).filter(User.id == user_id).first()
         if not user:
             raise ResponseHandler.invalid_token('refresh')
 

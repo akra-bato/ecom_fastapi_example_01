@@ -1,6 +1,6 @@
 from pydantic import BaseModel, EmailStr
 from datetime import datetime
-from typing import List
+from typing import List, Optional
 
 
 # Base
@@ -12,18 +12,17 @@ class UserBase(BaseModel):
     id: int
     username: str
     email: EmailStr
-    full_name: str
     password: str
-    role: str
     is_active: bool
-    created_at: datetime
+    created_at: Optional[datetime]
+    updated_at: Optional[datetime]
+    role: str
 
     class Config(BaseConfig):
         pass
 
 
 class Signup(BaseModel):
-    full_name: str
     username: str
     email: str
     password: str

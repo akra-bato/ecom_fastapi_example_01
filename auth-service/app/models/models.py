@@ -11,6 +11,7 @@ class User(Base):
     __table_args__ = {'schema': 'auth'}    
     
     id = Column('id', Integer, primary_key=True, nullable=False)
+    username = Column(String, nullable=False)
     email = Column('email', String, unique=True, nullable=False)
     password = Column(String, nullable=False)
     is_active = Column(Boolean, server_default="True", nullable=False)

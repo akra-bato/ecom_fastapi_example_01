@@ -24,7 +24,7 @@ def get_url():
 
 def include_object(object, name, type_, reflected, compare_to):
     if type_ == "table":
-        return object.schema == "catalog"
+        return object.schema == "auth"
     return True
 
 # other values from the config, defined by the needs of env.py,
@@ -52,7 +52,7 @@ def run_migrations_offline() -> None:
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         include_schemas=True,
-        version_table_schema="catalog",
+        version_table_schema="auth",
         include_object=include_object
     )
 
@@ -74,14 +74,14 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
-        connection.execute(text('CREATE SCHEMA IF NOT EXISTS catalog'))
+        connection.execute(text('CREATE SCHEMA IF NOT EXISTS auth'))
         connection.commit()
         
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
             include_schemas=True,
-            version_table_schema="catalog",
+            version_table_schema="auth",
             include_object=include_object
         )
 
