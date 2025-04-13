@@ -1,30 +1,28 @@
-import os
+from sqlalchemy import create_engine
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
 from typing import Generator
-
-from sqlalchemy.orm import declarative_base
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+import os
 
 DATABASE_URL = os.getenv('DATABASE_URI')
 
-engine = create_async_engine(DATABASE_URL, echo=True)
+# Establish a connection to the PostgreSQL database
+engine = create_engine(DATABASE_URL, echo=True)
 
+
+# Create database tables based on the defined SQLAlchemy models (subclasses of the Base class)
 Base = declarative_base()
 
-async def init_models():
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+def init_models(engine):
+    Base.metadata.create_all(engine)
 
-AsyncSessionLocal = async_sessionmaker(
-    engine, class_ = AsyncSession, expire_on_commit=False
-)
+# Connect to the database and provide a session for interacting with it
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-async def get_db() -> AsyncSession:
-    async with AsyncSessionLocal() as session:
-        try:
-            yield session
-            await session.commit()
-        except Exception:
-            await session.rollback()
-            raise
-        finally:
-            await session.close()
+
+def get_db() -> Generator:
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()

@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Depends, Query, status
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.schemas.users import UserCreate, UserOut, UsersOut, UserOutDelete, UserUpdate
@@ -17,11 +16,11 @@ users = APIRouter(tags=["Users"], prefix="/api/v1/auth")
     status_code=status.HTTP_200_OK,
     response_model=UsersOut,
     dependencies=[Depends(check_admin_role)])
-async def get_all_users(
-    db: AsyncSession = Depends(get_db),
+def get_all_users(
+    db: Session = Depends(get_db),
     role: str = Query("user", enum=["user", "admin"])
 ):
-    return await UserService.get_all_users(db, role)
+    return UserService.get_all_users(db, role)
 
 
 # Get User By ID
@@ -30,10 +29,10 @@ async def get_all_users(
     status_code=status.HTTP_200_OK,
     response_model=UserOut,
     dependencies=[Depends(check_admin_role)])
-async def get_user(
+def get_user(
         user_id: int, 
-        db: AsyncSession = Depends(get_db)):
-    return await UserService.get_user(db, user_id)
+        db: Session = Depends(get_db)):
+    return UserService.get_user(db, user_id)
 
 
 # Create New User
@@ -42,10 +41,10 @@ async def get_user(
     status_code=status.HTTP_201_CREATED,
     response_model=UserOut,
     dependencies=[Depends(check_admin_role)])
-async def create_user(
+def create_user(
         user: UserCreate, 
-        db: AsyncSession = Depends(get_db)):
-    return await UserService.create_user(db, user)
+        db: Session = Depends(get_db)):
+    return UserService.create_user(db, user)
 
 
 # Update Existing User
@@ -54,11 +53,11 @@ async def create_user(
     status_code=status.HTTP_200_OK,
     response_model=UserOut,
     dependencies=[Depends(check_admin_role)])
-async def update_user(
+def update_user(
         user_id: int, 
         updated_user: UserUpdate, 
-        db: AsyncSession = Depends(get_db)):
-    return await UserService.update_user(db, user_id, updated_user)
+        db: Session = Depends(get_db)):
+    return UserService.update_user(db, user_id, updated_user)
 
 
 # Delete User By ID
@@ -67,7 +66,7 @@ async def update_user(
     status_code=status.HTTP_200_OK,
     response_model=UserOutDelete,
     dependencies=[Depends(check_admin_role)])
-async def delete_user(
+def delete_user(
         user_id: int, 
-        db: AsyncSession = Depends(get_db)):
-    return await UserService.delete_user(db, user_id)
+        db: Session = Depends(get_db)):
+    return UserService.delete_user(db, user_id)

@@ -9,7 +9,7 @@ services:
     ports:
       - ${AUTH_SERVICE_PORT}:${AUTH_SERVICE_INTERNAL_PORT}
     environment:
-      - DATABASE_URI=${DATABASE_URI}
+      - DATABASE_URI=${DATABASE_URI_2}
       - AUTH_SERVICE_URL=${AUTH_SERVICE_URL}
     depends_on:
       - vladberries_db

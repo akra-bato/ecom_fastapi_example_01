@@ -3,8 +3,9 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.security import HTTPBearer
 from passlib.context import CryptContext
 from jose import JWTError, jwt
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Session
+# from sqlalchemy import select
+# from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, Depends
 from fastapi.security.http import HTTPAuthorizationCredentials
 
@@ -19,12 +20,12 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 auth_scheme = HTTPBearer()
 
 # Create Hash Password
-async def get_password_hash(password):
+def get_password_hash(password):
     return pwd_context.hash(password)
 
 
 # Verify Hash Password
-async def verify_password(plain_password, hashed_password):
+def verify_password(plain_password, hashed_password):
     return pwd_context.verify(plain_password, hashed_password)
 
 
@@ -62,28 +63,25 @@ async def create_refresh_token(data):
 
 
 # Get Payload Of Token
-async def get_token_payload(token: str):
+def get_token_payload(token: str):
     try:
         return jwt.decode(token, settings.secret_key, [settings.algorithm])
     except JWTError:
         raise ResponseHandler.invalid_token('access')
 
 
-async def get_current_user(token: str):
+def get_current_user(token: str):
     user = get_token_payload(token.credentials)
     return user.get('id')
 
 
-async def check_admin_role(
+def check_admin_role(
         token: HTTPAuthorizationCredentials = Depends(auth_scheme),
-        db: AsyncSession = Depends(get_db)):
-    user = await get_token_payload(token.credentials)
+        db: Session = Depends(get_db)):
+    user = get_token_payload(token.credentials)
     user_id = user.get('id')
-    query = (
-        select(User)
-        .filter(User.id == user_id)
-    )
-    result = await db.execute(query)
-    user = result.scalars().first()
+    user = db.query(User).filter(User.id == user_id).first()
+    if user is None:
+        ResponseHandler.not_found_error("User", user_id) 
     if user.role != "admin":
         raise HTTPException(status_code=403, detail="Admin role required")
