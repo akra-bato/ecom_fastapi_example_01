@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi.encoders import jsonable_encoder
 from fastapi import HTTPException, Depends, status
 from fastapi.security import HTTPBearer
@@ -11,7 +11,7 @@ from app.db.session import get_db
 from app.utils.responses import ResponseHandler
 from app.core.config import settings
 from app.schemas.auth import TokenResponse
-#from app.models.models import User
+from app.models.models import User
 
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -75,7 +75,7 @@ def get_current_user(token: str):
 
 def check_admin_role(
         token: HTTPAuthorizationCredentials = Depends(auth_scheme),
-        db: Session = Depends(get_db)):
+        db: AsyncSession = Depends(get_db)):
     user = get_token_payload(token.credentials)
     user_id = user.get('id')
     role_user = db.query(User).filter(User.id == user_id).first()

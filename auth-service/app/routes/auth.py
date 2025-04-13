@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, status, Header
-#from sqlalchemy.orm import Session
-from app.crud.auth import AuthService
-from sqlalchemy.ext.asyncio import AsyncSession
-from app.db.session import get_db
 from fastapi.security.oauth2 import OAuth2PasswordRequestForm
+from fastapi import APIRouter, Depends, status, Header
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.crud.auth import AuthService
+from app.db.session import get_db
 from app.schemas.auth import UserOut, Signup
 
 

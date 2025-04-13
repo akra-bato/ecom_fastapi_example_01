@@ -3,12 +3,12 @@ from fastapi.security.oauth2 import OAuth2PasswordBearer, OAuth2PasswordRequestF
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.models import User
 from app.db.session import get_db
 from app.core.security import verify_password, get_user_token, get_token_payload
 from app.core.security import get_password_hash
 from app.utils.responses import ResponseHandler
 from app.schemas.auth import Signup
+from app.models.models import User
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
@@ -37,12 +37,11 @@ class AuthService:
     async def signup(db: AsyncSession, user: Signup):
         hashed_password = get_password_hash(user.password)
         user.password = hashed_password
-        db_user = User(id=None, **user.model_dump())
-        print("DB user: ", db_user)
-        db.add(db_user)
+        user = User(id=None, **user.model_dump())
+        db.add(user)
         await db.commit()
-        await db.refresh(db_user)
-        return ResponseHandler.create_success(db_user.username, db_user.id, db_user)
+        await db.refresh(user)
+        return ResponseHandler.create_success(user.username, user.id, user)
 
     @staticmethod
     async def get_refresh_token(token: str, db: AsyncSession):
