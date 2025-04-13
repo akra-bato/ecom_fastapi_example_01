@@ -117,7 +117,6 @@ class OrdersService:
             )
             result = await db.execute(query)
             order = result.scalars().first()
-            print("Order to delete: ", order)
         except httpx.HTTPStatusError:
             ResponseHandler.not_found_error("Order", order_id)  
         for order_item in order.order_items:

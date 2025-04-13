@@ -1,5 +1,6 @@
 import httpx, os
 
+AUTH_SERVICE_URL = os.getenv('AUTH_SERVICE_URL')
 CATALOG_SERVICE_URL = os.getenv('CATALOG_SERVICE_URL')
 ORDERS_SERVICE_URL = os.getenv('ORDERS_SERVICE_URL')
 

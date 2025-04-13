@@ -1,11 +1,12 @@
 from datetime import datetime, timedelta
-from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi.encoders import jsonable_encoder
-from fastapi import HTTPException, Depends, status
 from fastapi.security import HTTPBearer
-from fastapi.security.http import HTTPAuthorizationCredentials
 from passlib.context import CryptContext
 from jose import JWTError, jwt
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import HTTPException, Depends
+from fastapi.security.http import HTTPAuthorizationCredentials
 
 from app.db.session import get_db
 from app.utils.responses import ResponseHandler
@@ -18,12 +19,12 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 auth_scheme = HTTPBearer()
 
 # Create Hash Password
-def get_password_hash(password):
+async def get_password_hash(password):
     return pwd_context.hash(password)
 
 
 # Verify Hash Password
-def verify_password(plain_password, hashed_password):
+async def verify_password(plain_password, hashed_password):
     return pwd_context.verify(plain_password, hashed_password)
 
 
@@ -61,23 +62,28 @@ async def create_refresh_token(data):
 
 
 # Get Payload Of Token
-def get_token_payload(token: str):
+async def get_token_payload(token: str):
     try:
         return jwt.decode(token, settings.secret_key, [settings.algorithm])
     except JWTError:
         raise ResponseHandler.invalid_token('access')
 
 
-def get_current_user(token: str):
+async def get_current_user(token: str):
     user = get_token_payload(token.credentials)
     return user.get('id')
 
 
-def check_admin_role(
+async def check_admin_role(
         token: HTTPAuthorizationCredentials = Depends(auth_scheme),
         db: AsyncSession = Depends(get_db)):
-    user = get_token_payload(token.credentials)
+    user = await get_token_payload(token.credentials)
     user_id = user.get('id')
-    role_user = db.query(User).filter(User.id == user_id).first()
-    if role_user.role != "admin":
+    query = (
+        select(User)
+        .filter(User.id == user_id)
+    )
+    result = await db.execute(query)
+    user = result.scalars().first()
+    if user.role != "admin":
         raise HTTPException(status_code=403, detail="Admin role required")

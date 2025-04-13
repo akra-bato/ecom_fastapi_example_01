@@ -37,6 +37,7 @@ class AuthService:
     async def signup(db: AsyncSession, user: Signup):
         hashed_password = get_password_hash(user.password)
         user.password = hashed_password
+        print(f"User: {user.model_dump()}") 
         user = User(id=None, **user.model_dump())
         db.add(user)
         await db.commit()
