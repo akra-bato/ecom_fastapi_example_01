@@ -1,9 +1,10 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.models import Category
+from app.models.categories import Category
 from app.schemas.categories import CategoryCreate, CategoryUpdate
 from app.utils.responses import ResponseHandler
+
 
 class CategoryService:
     @staticmethod

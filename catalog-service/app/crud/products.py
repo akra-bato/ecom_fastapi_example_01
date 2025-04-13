@@ -1,8 +1,9 @@
 from sqlalchemy import select, inspect
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.categories import Category
+from app.models.products import Product
 from app.schemas.products import ProductBase, ProductUpdate, ProductOut
-from app.models.models import Product, Category
 from app.utils.responses import ResponseHandler
 
 class ProductsService:

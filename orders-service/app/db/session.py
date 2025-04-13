@@ -4,6 +4,7 @@ from typing import Generator
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
+
 DATABASE_URL = os.getenv('DATABASE_URI')
 
 engine = create_async_engine(DATABASE_URL, echo=True)

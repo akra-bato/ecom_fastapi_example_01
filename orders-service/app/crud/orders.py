@@ -2,13 +2,15 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.schemas.orders import OrderCreate, OrderUpdate
-from app.models.models import Order, OrderItem
+from app.models.orders import Order
+from app.models.order_items import OrderItem
 from app.utils.responses import ResponseHandler
 from sqlalchemy.orm import joinedload
 #from app.core.security import get_current_user
 import httpx
 
 from shared.utils import fetch_product_info
+
 
 class OrdersService:
     @staticmethod

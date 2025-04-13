@@ -5,9 +5,10 @@ from app.db.session import get_db
 from app.schemas.orders import OrderCreate, OrderOut, OrdersOut, OrderOutDelete, OrderUpdate
 from app.crud.orders import OrdersService
 
-from app.models.models import Order
+from app.models.orders import Order
 #from app.core.security import check_admin_role
 from shared.utils import fetch_category_info
+
 
 orders = APIRouter(prefix='/api/v1/orders', tags=['orders'])
 

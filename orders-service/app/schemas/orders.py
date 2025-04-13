@@ -3,6 +3,7 @@ from typing import List, Optional
 from datetime import datetime
 from app.schemas.order_items import OrderItemBase, OrderItemCreate
 
+
 # Base Config
 class BaseConfig:
     from_attributes = True

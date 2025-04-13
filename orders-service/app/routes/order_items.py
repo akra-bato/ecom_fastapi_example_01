@@ -2,13 +2,14 @@ from fastapi import APIRouter, HTTPException
 from typing import List
 import httpx
 
-from app.models.models import OrderItem
+from app.models.order_items import OrderItem
 from app.db.session import database
 from app.schemas.order_items import OrderItemBase, OrderItemOut, OrderItemUpdate
 
 from shared.utils import fetch_category_info
 
 order_items = APIRouter(prefix='/api/v1/orders', tags=['order_items'])
+
 
 # Get All Order Items
 @order_items.get('/order_items/', response_model=List[OrderItemOut])
