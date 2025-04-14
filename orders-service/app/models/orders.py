@@ -15,7 +15,7 @@ class Order(Base):
     user_id = Column('user_id', Integer, nullable=False)
     status = Column('status', String(20), nullable=False)
     total_sum = Column('total_sum', Float, nullable=False)
-    created_at = Column('created_at', TIMESTAMP(timezone=True), server_default=text("NOW()"), nullable=False)
+    created_at = Column('created_at', TIMESTAMP(timezone=True), server_default=text("NOW()"), nullable=True)
     updated_at = Column('updated_at', TIMESTAMP(timezone=True), server_default=text("NOW()"), nullable=True)
 
     # Relationship with order item

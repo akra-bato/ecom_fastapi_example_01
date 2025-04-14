@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import get_db
 from app.schemas.products import ProductCreate, ProductOut, ProductsOut, ProductOutDelete, ProductUpdate
 from app.crud.products import ProductsService
-#from app.core.security import check_admin_role
+from app.utils.security import check_admin_role
 
 
 products = APIRouter(prefix='/api/v1/catalog', tags=['products'])
@@ -38,7 +38,7 @@ async def get_product(id: int, db: AsyncSession = Depends(get_db)):
         summary="Create New Product",
         response_model=ProductOut, 
         status_code=status.HTTP_201_CREATED,
-        dependencies=[])
+        dependencies=[Depends(check_admin_role)])
 async def create_product(product: ProductCreate, db: AsyncSession = Depends(get_db)):
     return await ProductsService.create_product(db, product)
 
@@ -48,7 +48,7 @@ async def create_product(product: ProductCreate, db: AsyncSession = Depends(get_
         summary="Update Existing Product By ID",
         response_model=ProductOut, 
         status_code=status.HTTP_200_OK,
-        dependencies=[])        
+        dependencies=[Depends(check_admin_role)])
 async def update_product(id: int, updated_product: ProductUpdate, db: AsyncSession = Depends(get_db)):
     return await ProductsService.update_product(db, id, updated_product)
 
@@ -58,6 +58,6 @@ async def update_product(id: int, updated_product: ProductUpdate, db: AsyncSessi
         summary="Delete Product By ID",
         response_model=ProductOutDelete, 
         status_code=status.HTTP_200_OK,
-        dependencies=[])        
+        dependencies=[Depends(check_admin_role)])
 async def delete_product(id: int, db: AsyncSession = Depends(get_db)):
     return await ProductsService.delete_product(db, id)

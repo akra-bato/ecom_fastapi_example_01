@@ -16,7 +16,8 @@ users = APIRouter(tags=["Users"], prefix="/api/v1/auth")
     "/users/",
     status_code=status.HTTP_200_OK,
     response_model=UsersOut,
-    dependencies=[Depends(check_admin_role)])
+    dependencies=[])
+    # dependencies=[Depends(check_admin_role)])
 async def get_all_users(
     db: AsyncSession = Depends(get_db),
     role: str = Query("user", enum=["user", "admin"])
@@ -29,7 +30,8 @@ async def get_all_users(
     "/users/{user_id}/",
     status_code=status.HTTP_200_OK,
     response_model=UserOut,
-    dependencies=[Depends(check_admin_role)])
+    dependencies=[])
+    # dependencies=[Depends(check_admin_role)])
 async def get_user(
         user_id: int, 
         db: AsyncSession = Depends(get_db)):

@@ -1,15 +1,16 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
 
 from app.schemas.orders import OrderCreate, OrderUpdate
 from app.models.orders import Order
 from app.models.order_items import OrderItem
 from app.utils.responses import ResponseHandler
-from sqlalchemy.orm import joinedload
 #from app.core.security import get_current_user
 import httpx
 
-from shared.utils import fetch_product_info
+from shared.security import get_current_user
+from shared.utils import fetch_product_info, fetch_user_info
 
 
 class OrdersService:
@@ -38,7 +39,11 @@ class OrdersService:
         return ResponseHandler.get_single_success("order", order_id, order)
 
     @staticmethod
-    async def create_order(db: AsyncSession, order: OrderCreate):
+    async def create_order(
+        db: AsyncSession, 
+        order: OrderCreate,
+        token: str
+    ):
         order_dict = order.model_dump()
         order_items_data = order_dict.pop("order_items", [])
         order_items = []
@@ -52,18 +57,29 @@ class OrdersService:
                 product = await fetch_product_info(product_id)
             except httpx.HTTPStatusError:
                 ResponseHandler.not_found_error("Product", product_id)             
-            price = product["data"]["price"]
-            subtotal = quantity * price
-            print("Order item with id: ", product_id, " price: ", price, " quantity: ", quantity)
+            price_at_time = product["data"]["price"]
+            subtotal = quantity * price_at_time
+            print("Order item with id: ", product_id, " price: ", price_at_time, " quantity: ", quantity)
             order_item = OrderItem(
-                product_id=product_id, 
+                product_id=product_id,
+                price_at_time=price_at_time, 
                 quantity=quantity, 
                 subtotal=subtotal
             )
             total_sum += subtotal
 
             order_items.append(order_item)
-        order = Order(order_items=order_items, total_sum=total_sum, **order_dict)
+        user_id = get_current_user(token)
+        # try:
+        #     user = await fetch_user_info(user_id)
+        # except httpx.HTTPStatusError:
+        #     ResponseHandler.not_found_error("User", user_id)           
+        order = Order(
+            order_items=order_items, 
+            user_id=user_id,
+            status="CREATED",
+            total_sum=total_sum, 
+            **order_dict)
         db.add(order)
         await db.commit()
         await db.refresh(order)
@@ -86,16 +102,17 @@ class OrdersService:
             product_id = item.product_id
             quantity = item.quantity 
             product_id = item.product_id
+            price_at_time = item.price_at_time
             try:
                 product = await fetch_product_info(product_id)
             except httpx.HTTPStatusError:
                 ResponseHandler.not_found_error("Product", product_id)  
-            print("Product: ", product)
-            price = product["data"]["price"]
-            subtotal = quantity * price
+            # price = product["data"]["price"]
+            subtotal = quantity * price_at_time
             order_item = OrderItem(
                 order_id=order_id,
                 product_id=product_id,
+                price_at_time=price_at_time,
                 quantity=quantity,
                 subtotal=subtotal
             )

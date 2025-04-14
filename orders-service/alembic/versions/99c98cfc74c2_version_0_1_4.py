@@ -24,7 +24,7 @@ def upgrade() -> None:
     op.alter_column('orders', 'created_at',
                existing_type=postgresql.TIMESTAMP(),
                type_=sa.TIMESTAMP(timezone=True),
-               existing_nullable=False,
+               existing_nullable=True,
                schema='orders')
     op.alter_column('orders', 'updated_at',
                existing_type=postgresql.TIMESTAMP(),
@@ -40,7 +40,7 @@ def downgrade() -> None:
     op.alter_column('orders', 'updated_at',
                existing_type=sa.TIMESTAMP(timezone=True),
                type_=postgresql.TIMESTAMP(),
-               existing_nullable=True,
+               existing_nullable=False,
                schema='orders')
     op.alter_column('orders', 'created_at',
                existing_type=sa.TIMESTAMP(timezone=True),

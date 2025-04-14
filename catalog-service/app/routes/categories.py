@@ -40,8 +40,7 @@ async def get_category(
         summary="Create New Category",
         response_model=CategoryOut, 
         status_code=status.HTTP_201_CREATED,
-        dependencies=[])
-        # dependencies=[Depends(check_admin_role)])
+        dependencies=[Depends(check_admin_role)])
 async def create_category(
         category: CategoryCreate, 
         db: AsyncSession = Depends(get_db)
@@ -54,8 +53,7 @@ async def create_category(
         summary="Update Existing Category By ID",
         response_model=CategoryOut, 
         status_code=status.HTTP_200_OK,
-        dependencies=[])
-        # dependencies=[Depends(check_admin_role)])
+        dependencies=[Depends(check_admin_role)])
 async def update_category(
         id: int, updated_category: CategoryUpdate, 
         db: AsyncSession = Depends(get_db)
@@ -68,8 +66,7 @@ async def update_category(
         summary="Delete Category By ID",
         response_model=CategoryOutDelete, 
         status_code=status.HTTP_200_OK,
-        dependencies=[])
-        # dependencies=[Depends(check_admin_role)])
+        dependencies=[Depends(check_admin_role)])
 async def delete_category(
         id: int, 
         db: AsyncSession = Depends(get_db)
