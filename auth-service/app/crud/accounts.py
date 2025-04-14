@@ -1,4 +1,5 @@
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.models import User
 from app.utils.responses import ResponseHandler
@@ -7,33 +8,49 @@ from app.core.security import get_password_hash, get_token_payload
 
 class AccountService:
     @staticmethod
-    def get_my_info(db: Session, token):
+    async def get_my_info(db: AsyncSession, token):
         user_id = get_token_payload(token.credentials).get('id')
-        user = db.query(User).filter(User.id == user_id).first()  
-        if user is None:
+        query = (
+            select(User)
+            .filter(User.id == user_id)
+        )        
+        result = await db.execute(query)
+        user = result.scalars().first()
+        if not user:
             ResponseHandler.not_found_error("User", user_id)
         return ResponseHandler.get_single_success(user.username, user.id, user)
 
     @staticmethod
-    def edit_my_info(db: Session, token, updated_user):
+    async def edit_my_info(db: AsyncSession, token, updated_user):
         user_id = get_token_payload(token.credentials).get('id')
-        user = db.query(User).filter(User.id == user_id).first() 
-        if user is None:
+        query = (
+            select(User)
+            .filter(User.id == user_id)
+        )        
+        result = await db.execute(query)
+        user = result.scalars().first()
+        if not user:
             ResponseHandler.not_found_error("User", user_id)
 
         for key, value in updated_user.model_dump().items():
             setattr(user, key, value)
 
-        db.commit()
-        db.refresh(user)
+        await db.commit()
+        await db.refresh(user)
         return ResponseHandler.update_success(user.username, user.id, user)
 
     @staticmethod
-    def remove_my_account(db: Session, token):
+    async def remove_my_account(db: AsyncSession, token):
         user_id = get_token_payload(token.credentials).get('id')
-        user = db.query(User).filter(User.id == user_id).first() 
-        if user is None:
+        query = (
+            select(User)
+            .filter(User.id == user_id)
+        )        
+        result = await db.execute(query)
+        user = result.scalars().first()
+        if not user:
             ResponseHandler.not_found_error("User", user_id)
-        db.delete(user)
-        db.commit()
+        await db.delete(user)
+        await db.commit()
         return ResponseHandler.delete_success(user.username, user.id, user)
+

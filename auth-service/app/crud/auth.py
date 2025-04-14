@@ -1,6 +1,7 @@
 from fastapi import HTTPException, Depends, status
 from fastapi.security.oauth2 import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db
 from app.core.security import verify_password, get_user_token, get_token_payload, get_password_hash
@@ -16,9 +17,14 @@ class AuthService:
     @staticmethod
     async def login(
         user_credentials: OAuth2PasswordRequestForm = Depends(), 
-        db: Session = Depends(get_db)
+        db: AsyncSession = Depends(get_db)
     ):
-        user = db.query(User).filter(User.username == user_credentials.username).first()
+        query = (
+            select(User)
+            .filter(User.username == user_credentials.username)
+        )
+        result = await db.execute(query)
+        user = result.scalars().first()    
         if not user:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid Credentials")
 
@@ -28,24 +34,28 @@ class AuthService:
         return await get_user_token(id=user.id)
 
     @staticmethod
-    async def signup(db: Session, user: Signup):
+    async def signup(db: AsyncSession, user: Signup):
         hashed_password = get_password_hash(user.password)
         user.password = hashed_password
         # print(f"User: {user.model_dump()}") 
         user = User(id=None, **user.model_dump())
         db.add(user)
-        db.commit()
-        db.refresh(user)
+        await db.commit()
+        await db.refresh(user)
         return ResponseHandler.create_success(user.username, user.id, user)
 
     @staticmethod
-    async def get_refresh_token(token: str, db: Session):
+    async def get_refresh_token(token: str, db: AsyncSession):
         payload = get_token_payload(token)
         user_id = payload.get('id', None)
         if not user_id:
             raise ResponseHandler.invalid_token('refresh')
-        
-        user = db.query(User).filter(User.id == user_id).first()  
+        query = (
+            select(User)
+            .filter(User.id == user_id)
+        )
+        result = await db.execute(query)
+        user = result.scalars().first()        
         if not user:
             raise ResponseHandler.invalid_token('refresh')
 

@@ -3,9 +3,9 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.security import HTTPBearer
 from passlib.context import CryptContext
 from jose import JWTError, jwt
-from sqlalchemy.orm import Session
-# from sqlalchemy import select
-# from sqlalchemy.ext.asyncio import AsyncSession
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, Depends
 from fastapi.security.http import HTTPAuthorizationCredentials
 
@@ -75,12 +75,17 @@ def get_current_user(token: str):
     return user.get('id')
 
 
-def check_admin_role(
+async def check_admin_role(
         token: HTTPAuthorizationCredentials = Depends(auth_scheme),
-        db: Session = Depends(get_db)):
+        db: AsyncSession = Depends(get_db)):
     user = get_token_payload(token.credentials)
     user_id = user.get('id')
-    user = db.query(User).filter(User.id == user_id).first()
+    query = (
+        select(User)
+        .filter(User.id == user_id)
+    )
+    result = await db.execute(query)
+    user = result.scalars().first()
     if user is None:
         ResponseHandler.not_found_error("User", user_id) 
     if user.role != "admin":

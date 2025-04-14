@@ -1,7 +1,8 @@
 from fastapi.security.http import HTTPAuthorizationCredentials
 from fastapi.security import HTTPBearer
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db
 from app.crud.accounts import AccountService
@@ -14,22 +15,22 @@ auth_scheme = HTTPBearer()
 
 
 @account.get("/", response_model=AccountOut)
-def get_my_info(
-        db: Session = Depends(get_db),
+async def get_my_info(
+        db: AsyncSession = Depends(get_db),
         token: HTTPAuthorizationCredentials = Depends(auth_scheme)):
-    return AccountService.get_my_info(db, token)
+    return await AccountService.get_my_info(db, token)
 
 
 @account.put("/", response_model=AccountOut)
-def edit_my_info(
+async def edit_my_info(
         updated_user: AccountUpdate,
-        db: Session = Depends(get_db),
+        db: AsyncSession = Depends(get_db),
         token: HTTPAuthorizationCredentials = Depends(auth_scheme)):
-    return AccountService.edit_my_info(db, token, updated_user)
+    return await AccountService.edit_my_info(db, token, updated_user)
 
 
 @account.delete("/", response_model=AccountOut)
-def remove_my_account(
-        db: Session = Depends(get_db),
+async def remove_my_account(
+        db: AsyncSession = Depends(get_db),
         token: HTTPAuthorizationCredentials = Depends(auth_scheme)):
-    return AccountService.remove_my_account(db, token)
+    return await AccountService.remove_my_account(db, token)
