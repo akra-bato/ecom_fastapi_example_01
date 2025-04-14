@@ -8,14 +8,16 @@ from app.utils.responses import ResponseHandler
 
 class CategoryService:
     @staticmethod
-    async def get_all_categories(db: AsyncSession):
+    async def get_all_categories(db: AsyncSession, page: int, limit: int, search: str = ""):
         query = (
             select(Category)
             .order_by(Category.id.asc())
+            .filter(Category.name.contains(search))
+            .limit(limit).offset((page - 1) * limit)
         )
         result = await db.execute(query)
         categories = result.unique().scalars().all()        
-        return {"message": f"Page with categories", "data": categories}
+        return {"message": f"Page {page} with {limit} categories", "data": categories}
  
     @staticmethod
     async def get_category(db: AsyncSession, category_id: int):

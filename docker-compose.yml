@@ -19,12 +19,14 @@ services:
     restart: always
     build: ./catalog-service
     volumes:
+      - ./auth-service/:/app/
       - ./catalog-service/:/app/
       - ./shared/:/app/shared/
     ports:
       - ${CATALOG_SERVICE_PORT}:${CATALOG_SERVICE_INTERNAL_PORT}
     environment:
       - DATABASE_URI=${DATABASE_URI}
+      - AUTH_SERVICE_URL=${AUTH_SERVICE_URL}
       - CATALOG_SERVICE_URL=${CATALOG_SERVICE_URL}
     depends_on:
       - vladberries_db
@@ -34,12 +36,14 @@ services:
     build: ./orders-service
     restart: always
     volumes:
+      - ./auth-service/:/app/
       - ./orders-service/:/app/
       - ./shared/:/app/shared/
     ports:
       - ${ORDERS_SERVICE_PORT}:${ORDERS_SERVICE_INTERNAL_PORT}
     environment:
       - DATABASE_URI=${DATABASE_URI}
+      - AUTH_SERVICE_URL=${AUTH_SERVICE_URL}
       - CATALOG_SERVICE_URL=${CATALOG_SERVICE_URL}
       - ORDERS_SERVICE_URL=${ORDERS_SERVICE_URL}
     depends_on:

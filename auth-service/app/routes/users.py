@@ -26,7 +26,7 @@ async def get_all_users(
 
 # Get User By ID
 @users.get(
-    "/users/{user_id}",
+    "/users/{user_id}/",
     status_code=status.HTTP_200_OK,
     response_model=UserOut,
     dependencies=[Depends(check_admin_role)])
@@ -50,7 +50,7 @@ async def create_user(
 
 # Update Existing User
 @users.put(
-    "/users/{user_id}",
+    "/users/{user_id}/",
     status_code=status.HTTP_200_OK,
     response_model=UserOut,
     dependencies=[Depends(check_admin_role)])
@@ -63,7 +63,7 @@ async def update_user(
 
 # Delete User By ID
 @users.delete(
-    "/users/{user_id}",
+    "/users/{user_id}/",
     status_code=status.HTTP_200_OK,
     response_model=UserOutDelete,
     dependencies=[Depends(check_admin_role)])

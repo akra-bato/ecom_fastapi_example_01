@@ -23,6 +23,7 @@ class UserService:
 
     @staticmethod
     async def get_user(db: AsyncSession, user_id: int):
+        print(f"Get user with id: {user_id}")
         query = (
             select(User)
             .filter(User.id == user_id)

@@ -8,14 +8,16 @@ from app.utils.responses import ResponseHandler
 
 class ProductsService:
     @staticmethod
-    async def get_all_products(db: AsyncSession):
+    async def get_all_products(db: AsyncSession, page: int, limit: int, search: str = ""):
         query = (
             select(Product)
             .order_by(Product.id.asc())
+            .filter(Product.name.contains(search))
+            .limit(limit).offset((page - 1) * limit)
         )
         result = await db.execute(query)
         products = result.unique().scalars().all()   
-        message = f"Page with products"
+        message = f"Page {page} with {limit} products"
         return ResponseHandler.success(message, products)
 
     @staticmethod
