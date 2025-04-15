@@ -1,7 +1,9 @@
 from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 from alembic import context
-from app.models.models import Base
+
+from app.db.session import Base
+from app.models.models import User
 from sqlalchemy.sql import text
 
 # this is the Alembic Config object, which provides

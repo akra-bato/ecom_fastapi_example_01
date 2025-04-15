@@ -23,6 +23,6 @@ class OrderItem(Base):
 
     def __str__(self):
         return f'ID : {self.id}\tOrder ID : {self.order_id}\tProduct ID : {self.product_id}' \
-               f'\tQuantity : {self.quantity}\tPrice at moment : {self.subtotal}'  
+               f'\Price at time : {self.price_at_time}\tQuantity : {self.quantity}\tSubtotal : {self.subtotal}'  
 
 

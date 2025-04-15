@@ -7,7 +7,6 @@ from app.db.session import get_db
 from app.schemas.orders import OrderCreate, OrderOut, OrdersOut, OrderOutDelete, OrderUpdate
 from app.crud.orders import OrdersService
 from app.models.orders import Order
-from app.utils.security import check_admin_role
 from shared.utils import fetch_category_info
 
 
@@ -21,8 +20,13 @@ orders = APIRouter(prefix='/api/v1/orders', tags=['orders'])
         summary="Get All Orders",
         response_model=OrdersOut, 
         status_code=status.HTTP_200_OK)
-async def get_products(db: AsyncSession = Depends(get_db)):
-    return await OrdersService.get_all_orders(db)   
+async def get_orders(
+        db: AsyncSession = Depends(get_db),
+        page: int = Query(1, ge=1, description="Page number"),
+        limit: int = Query(10, ge=1, le=100, description="Items per page"),
+        token: HTTPAuthorizationCredentials = Depends(auth_scheme)
+):
+    return await OrdersService.get_all_orders(token, db, page, limit)   
 
 # Get Order By ID
 @orders.get(
@@ -30,8 +34,12 @@ async def get_products(db: AsyncSession = Depends(get_db)):
         summary="Get Order By ID",
         response_model=OrderOut, 
         status_code=status.HTTP_200_OK)
-async def get_order(id: int, db: AsyncSession = Depends(get_db)):
-    return await OrdersService.get_order(db, id)
+async def get_order(
+        id: int, 
+        db: AsyncSession = Depends(get_db),
+        token: HTTPAuthorizationCredentials = Depends(auth_scheme)
+):
+    return await OrdersService.get_order(token, db, id)
 
 # Create New Order
 @orders.post(
@@ -39,23 +47,28 @@ async def get_order(id: int, db: AsyncSession = Depends(get_db)):
         summary="Create New Order",
         response_model=OrderOut, 
         status_code=status.HTTP_201_CREATED,
-        dependencies=[Depends(check_admin_role)])        
+)        
 async def create_order(
         order: OrderCreate, 
         db: AsyncSession = Depends(get_db),
         token: HTTPAuthorizationCredentials = Depends(auth_scheme)
 ):
-    return await OrdersService.create_order(db, order, token)
+    return await OrdersService.create_order(token, db, order)
 
 # Update Existing Order By ID
 @orders.put(
         '/orders/{id}/', 
         summary="Update Existing Order By ID",
         response_model=OrderOut, 
-        status_code=status.HTTP_200_OK,
-        dependencies=[Depends(check_admin_role)])        
-async def update_order(id: int, updated_order: OrderUpdate, db: AsyncSession = Depends(get_db)):
-    return await OrdersService.update_order(db, id, updated_order)
+        status_code=status.HTTP_200_OK
+)        
+async def update_order(
+        id: int, 
+        updated_order: OrderUpdate, 
+        db: AsyncSession = Depends(get_db),
+        token: HTTPAuthorizationCredentials = Depends(auth_scheme)
+):
+    return await OrdersService.update_order(token, db, id, updated_order)
 
 # Delete Order By ID
 @orders.delete(
@@ -63,6 +76,10 @@ async def update_order(id: int, updated_order: OrderUpdate, db: AsyncSession = D
         summary="Delete Order By ID",
         response_model=OrderOutDelete, 
         status_code=status.HTTP_200_OK,
-        dependencies=[Depends(check_admin_role)])        
-async def delete_order(id: int, db: AsyncSession = Depends(get_db)):
-    return await OrdersService.delete_order(db, id)
+)      
+async def delete_order(
+        id: int, 
+        db: AsyncSession = Depends(get_db),
+        token: HTTPAuthorizationCredentials = Depends(auth_scheme)
+):
+    return await OrdersService.delete_order(token, db, id)

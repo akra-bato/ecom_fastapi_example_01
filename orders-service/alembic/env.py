@@ -4,6 +4,8 @@ from sqlalchemy.sql import text
 from alembic import context
 
 from app.db.session import Base
+from app.models.orders import Order
+from app.models.order_items import OrderItem
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
