@@ -7,7 +7,6 @@ from app.db.session import get_db
 from app.schemas.orders import OrderCreate, OrderOut, OrdersOut, OrderOutDelete, OrderUpdate
 from app.crud.orders import OrdersService
 from app.models.orders import Order
-from shared.utils import fetch_category_info
 
 
 auth_scheme = HTTPBearer()
@@ -19,7 +18,8 @@ orders = APIRouter(prefix='/api/v1/orders', tags=['orders'])
         '/orders/', 
         summary="Get All Orders",
         response_model=OrdersOut, 
-        status_code=status.HTTP_200_OK)
+        status_code=status.HTTP_200_OK
+)
 async def get_orders(
         db: AsyncSession = Depends(get_db),
         page: int = Query(1, ge=1, description="Page number"),
@@ -33,7 +33,8 @@ async def get_orders(
         '/orders/{id}/', 
         summary="Get Order By ID",
         response_model=OrderOut, 
-        status_code=status.HTTP_200_OK)
+        status_code=status.HTTP_200_OK
+)
 async def get_order(
         id: int, 
         db: AsyncSession = Depends(get_db),
@@ -46,6 +47,7 @@ async def get_order(
         '/orders/', 
         summary="Create New Order",
         response_model=OrderOut, 
+        response_model_exclude_unset=True,
         status_code=status.HTTP_201_CREATED,
 )        
 async def create_order(
@@ -60,6 +62,7 @@ async def create_order(
         '/orders/{id}/', 
         summary="Update Existing Order By ID",
         response_model=OrderOut, 
+        response_model_exclude_unset=True,
         status_code=status.HTTP_200_OK
 )        
 async def update_order(

@@ -1,14 +1,17 @@
+from fastapi.security.http import HTTPAuthorizationCredentials
+from fastapi.security import HTTPBearer
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db
 from app.schemas.users import UserCreate, UserOut, UsersOut, UserOutDelete, UserUpdate
-from app.core.security import check_admin_role
 from app.crud.users import UserService
 
 
 users = APIRouter(tags=["Users"], prefix="/api/v1/auth")
+
+auth_scheme = HTTPBearer()
 
 
 # Get All Users
@@ -16,13 +19,16 @@ users = APIRouter(tags=["Users"], prefix="/api/v1/auth")
     "/users/",
     status_code=status.HTTP_200_OK,
     response_model=UsersOut,
-    dependencies=[])
-    # dependencies=[Depends(check_admin_role)])
+)
 async def get_all_users(
-    db: AsyncSession = Depends(get_db),
-    role: str = Query("user", enum=["user", "admin"])
+        db: AsyncSession = Depends(get_db),
+        token: HTTPAuthorizationCredentials = Depends(auth_scheme),
+        page: int = Query(1, ge=1, description="Page number"),
+        limit: int = Query(10, ge=1, le=100, description="Items per page"),
+        search: str | None = Query("", description="Search based username"),
+        role: str = Query("user", enum=["user", "admin"]),
 ):
-    return await UserService.get_all_users(db, role)
+    return await UserService.get_all_users(db, page, limit, search, role)
 
 
 # Get User By ID
@@ -30,11 +36,12 @@ async def get_all_users(
     "/users/{user_id}/",
     status_code=status.HTTP_200_OK,
     response_model=UserOut,
-    dependencies=[])
-    # dependencies=[Depends(check_admin_role)])
+)
 async def get_user(
         user_id: int, 
-        db: AsyncSession = Depends(get_db)):
+        db: AsyncSession = Depends(get_db),
+        token: HTTPAuthorizationCredentials = Depends(auth_scheme)
+):
     return await UserService.get_user(db, user_id)
 
 
@@ -43,10 +50,13 @@ async def get_user(
     "/users/",
     status_code=status.HTTP_201_CREATED,
     response_model=UserOut,
-    dependencies=[Depends(check_admin_role)])
+    response_model_exclude_unset=True,
+)
 async def create_user(
         user: UserCreate, 
-        db: AsyncSession = Depends(get_db)):
+        db: AsyncSession = Depends(get_db),
+        token: HTTPAuthorizationCredentials = Depends(auth_scheme)
+):
     return await UserService.create_user(db, user)
 
 
@@ -55,11 +65,14 @@ async def create_user(
     "/users/{user_id}/",
     status_code=status.HTTP_200_OK,
     response_model=UserOut,
-    dependencies=[Depends(check_admin_role)])
+    response_model_exclude_unset=True,
+)
 async def update_user(
         user_id: int, 
         updated_user: UserUpdate, 
-        db: AsyncSession = Depends(get_db)):
+        db: AsyncSession = Depends(get_db),
+        token: HTTPAuthorizationCredentials = Depends(auth_scheme)
+):
     return await UserService.update_user(db, user_id, updated_user)
 
 
@@ -68,8 +81,10 @@ async def update_user(
     "/users/{user_id}/",
     status_code=status.HTTP_200_OK,
     response_model=UserOutDelete,
-    dependencies=[Depends(check_admin_role)])
+)
 async def delete_user(
         user_id: int, 
-        db: AsyncSession = Depends(get_db)):
+        db: AsyncSession = Depends(get_db),
+        token: HTTPAuthorizationCredentials = Depends(auth_scheme)
+):
     return await UserService.delete_user(db, user_id)

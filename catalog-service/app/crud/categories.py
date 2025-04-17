@@ -16,8 +16,9 @@ class CategoryService:
             .limit(limit).offset((page - 1) * limit)
         )
         result = await db.execute(query)
-        categories = result.unique().scalars().all()        
-        return {"message": f"Page {page} with {limit} categories", "data": categories}
+        categories = result.unique().scalars().all()     
+        message = f"Page {page} with {limit} categories"  
+        return ResponseHandler.success(message, categories)
  
     @staticmethod
     async def get_category(db: AsyncSession, category_id: int):

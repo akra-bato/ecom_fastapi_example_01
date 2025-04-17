@@ -1,4 +1,6 @@
-from fastapi import APIRouter, HTTPException
+from fastapi.security import HTTPBearer
+from fastapi.security.http import HTTPAuthorizationCredentials
+from fastapi import APIRouter, Depends, Query, status
 from typing import List
 import httpx
 
@@ -8,11 +10,17 @@ from app.schemas.order_items import OrderItemBase, OrderItemOut, OrderItemUpdate
 
 from shared.utils import fetch_category_info
 
+
+auth_scheme = HTTPBearer()
+
 order_items = APIRouter(prefix='/api/v1/orders', tags=['order_items'])
 
-
 # Get All Order Items
-@order_items.get('/order_items/', response_model=List[OrderItemOut])
+@order_items.get(
+    '/order_items/',
+    summary="Get All Order Items", 
+    response_model=List[OrderItemOut],
+    status_code=status.HTTP_200_OK)
 async def get_order_items():
     query = OrderItem.__table__.select()
     return await database.fetch_all(query=query)

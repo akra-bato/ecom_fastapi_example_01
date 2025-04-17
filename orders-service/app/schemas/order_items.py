@@ -10,7 +10,7 @@ class BaseConfig:
 class OrderItemBase(BaseModel):
     id: int
     product_id: int
-    price_at_time: Optional[float]
+    price_at_time: float
     quantity: int
 
     class Config(BaseConfig):
@@ -20,7 +20,6 @@ class OrderItemBase(BaseModel):
 # Create Order Item
 class OrderItemCreate(BaseModel):
     product_id: int
-    price_at_time: Optional[float]
     quantity: int
 
     class Config(BaseConfig):

@@ -1,11 +1,14 @@
+from fastapi.security import HTTPBearer
+from fastapi.security.http import HTTPAuthorizationCredentials
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db
 from app.schemas.products import ProductCreate, ProductOut, ProductsOut, ProductOutDelete, ProductUpdate
 from app.crud.products import ProductsService
-from app.utils.security import check_admin_role
 
+
+auth_scheme = HTTPBearer()
 
 products = APIRouter(prefix='/api/v1/catalog', tags=['products'])
 
@@ -28,8 +31,12 @@ async def get_products(
         '/products/{id}/', 
         summary="Get Product By ID",
         response_model=ProductOut, 
-        status_code=status.HTTP_200_OK)
-async def get_product(id: int, db: AsyncSession = Depends(get_db)):
+        status_code=status.HTTP_200_OK
+)
+async def get_product(
+    id: int, 
+    db: AsyncSession = Depends(get_db),
+):
     return await ProductsService.get_product(db, id)
 
 # Create New Product
@@ -37,9 +44,14 @@ async def get_product(id: int, db: AsyncSession = Depends(get_db)):
         '/products/', 
         summary="Create New Product",
         response_model=ProductOut, 
+        response_model_exclude_unset=True,
         status_code=status.HTTP_201_CREATED,
-        dependencies=[Depends(check_admin_role)])
-async def create_product(product: ProductCreate, db: AsyncSession = Depends(get_db)):
+)
+async def create_product(
+    product: ProductCreate, 
+    db: AsyncSession = Depends(get_db),
+    token: HTTPAuthorizationCredentials = Depends(auth_scheme)
+):
     return await ProductsService.create_product(db, product)
 
 # Update Existing Product By ID
@@ -47,9 +59,15 @@ async def create_product(product: ProductCreate, db: AsyncSession = Depends(get_
         '/products/{id}/', 
         summary="Update Existing Product By ID",
         response_model=ProductOut, 
-        status_code=status.HTTP_200_OK,
-        dependencies=[Depends(check_admin_role)])
-async def update_product(id: int, updated_product: ProductUpdate, db: AsyncSession = Depends(get_db)):
+        response_model_exclude_unset=True,
+        status_code=status.HTTP_200_OK
+)
+async def update_product(
+    id: int, 
+    updated_product: ProductUpdate, 
+    db: AsyncSession = Depends(get_db),
+    token: HTTPAuthorizationCredentials = Depends(auth_scheme)
+):
     return await ProductsService.update_product(db, id, updated_product)
 
 # Delete Product By ID
@@ -57,7 +75,11 @@ async def update_product(id: int, updated_product: ProductUpdate, db: AsyncSessi
         '/products/{id}/', 
         summary="Delete Product By ID",
         response_model=ProductOutDelete, 
-        status_code=status.HTTP_200_OK,
-        dependencies=[Depends(check_admin_role)])
-async def delete_product(id: int, db: AsyncSession = Depends(get_db)):
+        status_code=status.HTTP_200_OK
+)
+async def delete_product(
+    id: int, 
+    db: AsyncSession = Depends(get_db),
+    token: HTTPAuthorizationCredentials = Depends(auth_scheme)
+):
     return await ProductsService.delete_product(db, id)

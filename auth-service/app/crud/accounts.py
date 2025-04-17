@@ -8,7 +8,7 @@ from app.core.security import get_password_hash, get_token_payload
 
 class AccountService:
     @staticmethod
-    async def get_my_info(db: AsyncSession, token):
+    async def get_my_info(token: str, db: AsyncSession):
         user_id = get_token_payload(token.credentials).get('id')
         query = (
             select(User)
@@ -21,7 +21,7 @@ class AccountService:
         return ResponseHandler.get_single_success(user.username, user.id, user)
 
     @staticmethod
-    async def edit_my_info(db: AsyncSession, token, updated_user):
+    async def edit_my_info(token: str, db: AsyncSession, updated_user):
         user_id = get_token_payload(token.credentials).get('id')
         query = (
             select(User)
@@ -40,7 +40,7 @@ class AccountService:
         return ResponseHandler.update_success(user.username, user.id, user)
 
     @staticmethod
-    async def remove_my_account(db: AsyncSession, token):
+    async def remove_my_account(token: str, db: AsyncSession):
         user_id = get_token_payload(token.credentials).get('id')
         query = (
             select(User)

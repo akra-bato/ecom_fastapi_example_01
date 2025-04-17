@@ -9,7 +9,7 @@ from app.utils.responses import ResponseHandler
 import httpx
 
 from shared.security import get_current_user
-from shared.utils import fetch_product_info, fetch_user_info
+from shared.utils import fetch_product_info
 
 
 class OrdersService:
@@ -25,8 +25,8 @@ class OrdersService:
             select(Order)
             .filter(Order.user_id == user_id)
             .order_by(Order.id.asc())
-            .offset((page - 1) * limit)
             .limit(limit)
+            .offset((page - 1) * limit)
         )
         result = await db.execute(query)
         orders = result.unique().scalars().all()        
@@ -68,12 +68,11 @@ class OrdersService:
             product_id = item_data['product_id']
             quantity = item_data['quantity']
             try:
-                product = await fetch_product_info(product_id)
+                product = await fetch_product_info(token, product_id)
             except httpx.HTTPStatusError:
                 ResponseHandler.not_found_error("Product", product_id)             
             price_at_time = product["data"]["price"]
             subtotal = quantity * price_at_time
-            print("Order item with id: ", product_id, " price: ", price_at_time, " quantity: ", quantity)
             order_item = OrderItem(
                 product_id=product_id,
                 price_at_time=price_at_time, 
@@ -120,9 +119,8 @@ class OrdersService:
         for item in updated_order.order_items:
             product_id = item.product_id
             quantity = item.quantity 
-            # price_at_time = item.price_at_time
             try:
-                product = await fetch_product_info(product_id)
+                product = await fetch_product_info(token, product_id)
             except httpx.HTTPStatusError:
                 ResponseHandler.not_found_error("Product", product_id)  
             price_at_time = product["data"]["price"]
