@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.categories import Category
 from app.models.products import Product
 from app.schemas.products import ProductBase, ProductUpdate, ProductOut
-from app.utils.responses import ResponseHandler
+from shared.responses import ResponseHandler
 
 class ProductsService:
     @staticmethod

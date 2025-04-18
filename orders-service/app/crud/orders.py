@@ -5,12 +5,12 @@ from sqlalchemy.orm import joinedload
 from app.schemas.orders import OrderCreate, OrderUpdate
 from app.models.orders import Order
 from app.models.order_items import OrderItem
-from app.utils.responses import ResponseHandler
+
 import httpx
 
 from shared.security import get_current_user
 from shared.utils import fetch_product_info
-
+from shared.responses import ResponseHandler
 
 class OrdersService:
     # Get All Orders    

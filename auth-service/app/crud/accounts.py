@@ -2,8 +2,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.models import User
-from app.utils.responses import ResponseHandler
-from app.core.security import get_password_hash, get_token_payload
+from shared.responses import ResponseHandler
+from shared.security import get_password_hash, get_token_payload
 
 
 class AccountService:

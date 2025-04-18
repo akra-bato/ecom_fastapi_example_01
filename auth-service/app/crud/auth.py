@@ -4,9 +4,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db
-from app.core.security import verify_password, get_user_token, get_token_payload, get_password_hash
+from shared.security import verify_password, get_user_token, get_token_payload, get_password_hash
 
-from app.utils.responses import ResponseHandler
+from shared.responses import ResponseHandler
 from app.schemas.auth import Signup
 from app.models.models import User
 

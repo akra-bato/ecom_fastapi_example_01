@@ -4,8 +4,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.models import User
 from app.schemas.users import UserCreate, UserUpdate
-from app.utils.responses import ResponseHandler
-from app.core.security import get_password_hash
+from shared.responses import ResponseHandler
+from shared.security import get_password_hash
 
 
 class UserService:

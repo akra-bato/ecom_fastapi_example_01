@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.categories import Category
 from app.schemas.categories import CategoryCreate, CategoryUpdate
-from app.utils.responses import ResponseHandler
+from shared.responses import ResponseHandler
 
 
 class CategoryService:
