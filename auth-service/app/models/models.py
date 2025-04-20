@@ -1,4 +1,6 @@
 from datetime import datetime
+from enum import unique
+
 from sqlalchemy import (Column, ForeignKey, Enum, Boolean,
                         Integer, Float, String, DateTime, ARRAY)
 from sqlalchemy.sql.expression import text
@@ -6,6 +8,7 @@ from sqlalchemy.sql.sqltypes import TIMESTAMP
 from sqlalchemy.orm import relationship
 
 from app.db.session import Base
+
 
 class User(Base):
     __tablename__ = 'users'
@@ -20,4 +23,53 @@ class User(Base):
     updated_at = Column(TIMESTAMP(timezone=True), default=datetime.utcnow, nullable=False)    
 
     role = Column(Enum("admin", "user", name="user_roles"), nullable=False, server_default="user")
-    
+
+    def __str__(self):
+        return f'ID : {self.id}\tUser name : {self.username}\tEmail : {self.email}\tIs active: {self.is_active}' \
+            f'\tCreated at : {self.created_at}\tUpdated at : {self.updated_at}'
+
+
+class Role(Base):
+    __tablename__ = 'roles'
+    __table_args__ = {'schema': 'auth'}
+
+    id = Column('id', Integer, primary_key=True, nullable=False)
+    name = Column(String, unique=True, nullable=False)
+
+    def __str__(self):
+        return f'ID : {self.id}\tName : {self.name}'
+
+
+class UserRole(Base):
+    __tablename__ = 'user_roles'
+    __table_args__ = {'schema': 'auth'}
+
+    id = Column('id', Integer, primary_key=True, nullable=False)
+    user_id = Column('user_id', Integer, ForeignKey('auth.users.id'), nullable=False)
+    role_id = Column('role_id', Integer, ForeignKey('auth.roles.id'), nullable=False)
+
+    def __str__(self):
+        return f'ID: {self.id}\tUser ID: {self.user_id}\tRole ID: {self.role_id}'
+
+
+class Permission(Base):
+    __tablename__ = 'permissions'
+    __table_args__ = {'schema': 'auth'}
+
+    id = Column('id', Integer, primary_key=True, nullable=False)
+    name = Column(String, unique=True, nullable=False)
+
+    def __str__(self):
+        return f'ID : {self.id}\tName : {self.name}'
+
+
+class RolePermission(Base):
+    __tablename__ = 'role_permissions'
+    __table_args__ = {'schema': 'auth'}
+
+    id = Column('id', Integer, primary_key=True, nullable=False)
+    role_id = Column('role_id', Integer, ForeignKey('auth.roles.id'), nullable=False)
+    permission_id = Column('permission_id', Integer, ForeignKey('auth.permissions.id'), nullable=False)
+
+    def __str__(self):
+        return f'ID : {self.id}\tRole ID: {self.role_id}\tPermission ID: {self.permission_id}'
