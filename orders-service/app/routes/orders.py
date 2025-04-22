@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import get_db
 from app.schemas.orders import OrderCreate, OrderOut, OrdersOut, OrderOutDelete, OrderUpdate
 from app.crud.orders import OrdersService
-from app.models.orders import Order
+from shared.security import require_permission
 
 
 auth_scheme = HTTPBearer()
@@ -18,7 +18,8 @@ orders = APIRouter(prefix='/api/v1/orders', tags=['orders'])
         '/orders/', 
         summary="Get All Orders",
         response_model=OrdersOut, 
-        status_code=status.HTTP_200_OK
+        status_code=status.HTTP_200_OK,
+        dependencies=[Depends(require_permission("view_orders"))]
 )
 async def get_orders(
         db: AsyncSession = Depends(get_db),
@@ -33,7 +34,8 @@ async def get_orders(
         '/orders/{id}/', 
         summary="Get Order By ID",
         response_model=OrderOut, 
-        status_code=status.HTTP_200_OK
+        status_code=status.HTTP_200_OK,
+        dependencies=[Depends(require_permission("view_orders"))]
 )
 async def get_order(
         id: int, 
@@ -49,6 +51,7 @@ async def get_order(
         response_model=OrderOut, 
         response_model_exclude_unset=True,
         status_code=status.HTTP_201_CREATED,
+        dependencies=[Depends(require_permission("create_order"))]
 )        
 async def create_order(
         order: OrderCreate, 
@@ -63,7 +66,8 @@ async def create_order(
         summary="Update Existing Order By ID",
         response_model=OrderOut, 
         response_model_exclude_unset=True,
-        status_code=status.HTTP_200_OK
+        status_code=status.HTTP_200_OK,
+        dependencies=[Depends(require_permission("update_order_status"))]
 )        
 async def update_order(
         id: int, 
@@ -79,7 +83,8 @@ async def update_order(
         summary="Delete Order By ID",
         response_model=OrderOutDelete, 
         status_code=status.HTTP_200_OK,
-)      
+        dependencies=[Depends(require_permission("delete_order"))]
+)
 async def delete_order(
         id: int, 
         db: AsyncSession = Depends(get_db),

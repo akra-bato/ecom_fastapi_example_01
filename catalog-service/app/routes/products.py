@@ -15,10 +15,11 @@ products = APIRouter(prefix='/api/v1/catalog', tags=['products'])
         summary="Get All Products",
         response_model=ProductsOut, 
         status_code=status.HTTP_200_OK,
-        dependencies = [Depends(require_permission("view_catalog"))]
+        # dependencies = [Depends(require_permission("view_catalog"))]
 )
 async def get_products(
     db: AsyncSession = Depends(get_db),
+    payload = Depends(require_permission("view_catalog")),
     page: int = Query(1, ge=1, description="Page number"),
     limit: int = Query(10, ge=1, le=100, description="Items per page"),
     search: str | None = Query("", description="Search based title of products"),
@@ -31,11 +32,12 @@ async def get_products(
         summary="Get Product By ID",
         response_model=ProductOut, 
         status_code=status.HTTP_200_OK,
-        dependencies=[Depends(require_permission("view_catalog"))]
+        # dependencies=[Depends(require_permission("view_catalog"))]
 )
 async def get_product(
     id: int, 
     db: AsyncSession = Depends(get_db),
+    payload=Depends(require_permission("view_catalog"))
 ):
     print("Trying to get product...")
     return await ProductsService.get_product(db, id)

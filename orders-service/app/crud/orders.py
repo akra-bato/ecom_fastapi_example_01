@@ -67,10 +67,12 @@ class OrdersService:
         for item_data in order_items_data:
             product_id = item_data['product_id']
             quantity = item_data['quantity']
-            try:
-                product = await fetch_product_info(token, product_id)
-            except httpx.HTTPStatusError:
-                ResponseHandler.not_found_error("Product", product_id)             
+            print(f"Getting product info: Token: {token}, Product ID: {product_id}")
+            product = await fetch_product_info(token, product_id)
+            # try:
+            #     product = await fetch_product_info(token, product_id)
+            # except httpx.HTTPStatusError:
+            #     ResponseHandler.not_found_error("Product", product_id)
             price_at_time = product["data"]["price"]
             subtotal = quantity * price_at_time
             order_item = OrderItem(

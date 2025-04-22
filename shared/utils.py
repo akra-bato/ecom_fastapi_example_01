@@ -20,12 +20,14 @@ async def fetch_product_info(token: str, product_id: int) -> dict:
     headers = {
         "Authorization": f"Bearer {token}"
     }
+    print("Headers: ", headers)
     async with httpx.AsyncClient() as client:
         response = await client.get(
             f"{CATALOG_SERVICE_URL}/products/{product_id}/",
             headers=headers
         )
         response.raise_for_status()
+        print("Response: ", response)
         return response.json()
 
 async def fetch_category_info(token: str, category_id: int) -> dict:
