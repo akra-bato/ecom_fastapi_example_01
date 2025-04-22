@@ -1,15 +1,17 @@
+from fastapi.security.http import HTTPAuthorizationCredentials
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.models import User
 from shared.responses import ResponseHandler
-from shared.security import get_password_hash, get_token_payload
+from shared.security import get_current_user
 
 
 class AccountService:
     @staticmethod
     async def get_my_info(token: str, db: AsyncSession):
-        user_id = get_token_payload(token.credentials).get('id')
+        user_id = get_current_user(token)
         query = (
             select(User)
             .filter(User.id == user_id)
@@ -22,7 +24,7 @@ class AccountService:
 
     @staticmethod
     async def edit_my_info(token: str, db: AsyncSession, updated_user):
-        user_id = get_token_payload(token.credentials).get('id')
+        user_id = get_current_user(token)
         query = (
             select(User)
             .filter(User.id == user_id)
@@ -41,7 +43,7 @@ class AccountService:
 
     @staticmethod
     async def remove_my_account(token: str, db: AsyncSession):
-        user_id = get_token_payload(token.credentials).get('id')
+        user_id = get_current_user(token)
         query = (
             select(User)
             .filter(User.id == user_id)

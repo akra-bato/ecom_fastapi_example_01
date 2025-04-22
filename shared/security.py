@@ -1,37 +1,44 @@
 from datetime import datetime, timedelta
 from pydantic import BaseModel
 
-from fastapi import HTTPException, Depends
+from fastapi import HTTPException, Depends, status
 from fastapi.security.http import HTTPAuthorizationCredentials
 from fastapi.security import HTTPBearer
 
 from passlib.context import CryptContext
 from jose import JWTError, jwt
 
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.db.session import get_db
-
 from .config import settings
 from .responses import ResponseHandler
 
 
+auth_scheme = HTTPBearer()
+
 # Get Payload Of Token
-def get_token_payload(token: str):
+def get_token_payload(token: HTTPAuthorizationCredentials = Depends(auth_scheme)):
     try:
-        return jwt.decode(token, settings.secret_key, [settings.algorithm])
+        payload = jwt.decode(token.credentials, settings.secret_key, [settings.algorithm])
+        return payload
     except JWTError:
         raise ResponseHandler.invalid_token('access')
 
 
-def get_current_user(token: str):
-    user = get_token_payload(token.credentials)
+def get_current_user(token: HTTPAuthorizationCredentials = Depends(auth_scheme)):
+    user = get_token_payload(token)
     return user.get('id')
-    
+
+
+def require_permission(permission: str):
+    def checker(payload = Depends(get_token_payload)):
+        print("Permissions: ", payload["permissions"])
+        if permission not in payload["permissions"]:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permission denied")
+        return payload
+    return checker
+
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-auth_scheme = HTTPBearer()
+
 
 # Create Hash Password
 def get_password_hash(password):
@@ -44,7 +51,7 @@ def verify_password(plain_password, hashed_password):
 
 
 # Create Access & Refresh Token
-async def get_user_token(id: int, refresh_token=None):
+async def get_user_token(id: int, permissions = [], refresh_token=None):
 
     class TokenResponse(BaseModel):
         access_token: str
@@ -52,14 +59,15 @@ async def get_user_token(id: int, refresh_token=None):
         token_type: str = 'Bearer'
         expires_in: int
     
-    payload = {"id": id}
+    payload = {"id": id, "permissions": permissions}
 
     access_token_expiry = timedelta(minutes=settings.access_token_expire_minutes)
 
     access_token = await create_access_token(payload, access_token_expiry)
 
+    refresh_token_expiry = timedelta(minutes=settings.refresh_token_expire_minutes)
     if not refresh_token:
-        refresh_token = await create_refresh_token(payload)
+        refresh_token = await create_refresh_token(payload, refresh_token_expiry)
 
     return TokenResponse(
         access_token=access_token,
@@ -79,18 +87,12 @@ async def create_access_token(data: dict, access_token_expiry=None):
 
 
 # Create Refresh Token
-async def create_refresh_token(data):
-    return jwt.encode(data, settings.secret_key, settings.algorithm)
+async def create_refresh_token(data: dict, refresh_token_expiry=None):
+    payload = data.copy()
+
+    expire = datetime.utcnow() + timedelta(minutes=settings.refresh_token_expire_minutes)
+    payload.update({"exp": expire})
+
+    return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
 
 
-# Get Payload Of Token
-def get_token_payload(token: str):
-    try:
-        return jwt.decode(token, settings.secret_key, [settings.algorithm])
-    except JWTError:
-        raise ResponseHandler.invalid_token('access')
-
-
-def get_current_user(token: str):
-    user = get_token_payload(token.credentials)
-    return user.get('id')

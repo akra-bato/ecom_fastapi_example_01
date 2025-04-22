@@ -1,14 +1,11 @@
-from fastapi.security import HTTPBearer
-from fastapi.security.http import HTTPAuthorizationCredentials
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db
 from app.schemas.categories import CategoryCreate, CategoryOut, CategoriesOut, CategoryOutDelete, CategoryUpdate
 from app.crud.categories import CategoryService
+from shared.security import require_permission
 
-
-auth_scheme = HTTPBearer()
 
 categories = APIRouter(prefix='/api/v1/catalog', tags=['categories'])
 
@@ -17,7 +14,8 @@ categories = APIRouter(prefix='/api/v1/catalog', tags=['categories'])
         '/categories/', 
         summary="Get All Categories",
         response_model=CategoriesOut,
-        status_code=status.HTTP_200_OK
+        status_code=status.HTTP_200_OK,
+        dependencies = [Depends(require_permission("view_catalog"))]
 )
 async def get_all_categories(
         db: AsyncSession = Depends(get_db),
@@ -32,7 +30,8 @@ async def get_all_categories(
         '/categories/{id}/', 
         summary="Get Category By ID",
         response_model=CategoryOut,
-        status_code=status.HTTP_200_OK
+        status_code=status.HTTP_200_OK,
+        dependencies=[Depends(require_permission("view_catalog"))]
 )
 async def get_category(
         id: int, 
@@ -47,11 +46,11 @@ async def get_category(
         response_model=CategoryOut, 
         response_model_exclude_unset=True,
         status_code=status.HTTP_201_CREATED,
+        dependencies=[Depends(require_permission("create_category"))]
 )
 async def create_category(
         category: CategoryCreate, 
         db: AsyncSession = Depends(get_db),
-        token: HTTPAuthorizationCredentials = Depends(auth_scheme)
 ):
     return await CategoryService.create_category(db, category)
 
@@ -62,11 +61,11 @@ async def create_category(
         response_model=CategoryOut, 
         response_model_exclude_unset=True,
         status_code=status.HTTP_200_OK,
+        dependencies=[Depends(require_permission("create_category"))]
 )
 async def update_category(
         id: int, updated_category: CategoryUpdate, 
         db: AsyncSession = Depends(get_db),
-        token: HTTPAuthorizationCredentials = Depends(auth_scheme)        
 ):
     return await CategoryService.update_category(db, id, updated_category)
 
@@ -76,10 +75,10 @@ async def update_category(
         summary="Delete Category By ID",
         response_model=CategoryOutDelete, 
         status_code=status.HTTP_200_OK,
+        dependencies=[Depends(require_permission("delete_category"))]
 )
 async def delete_category(
         id: int, 
         db: AsyncSession = Depends(get_db),
-        token: HTTPAuthorizationCredentials = Depends(auth_scheme)        
 ):
     return await CategoryService.delete_category(db, id)
