@@ -65,7 +65,7 @@ async def create_review(
 ):
     product_id = review.product_id
     try:
-        product = await fetch_product_info(token, product_id)
+        product = await fetch_product_info(token.credentials, product_id)
     except httpx.HTTPStatusError:
         return ResponseHandler.not_found_error("Product", product_id)
 
@@ -93,7 +93,7 @@ async def update_review(
 ):
     product_id = review.product_id
     try:
-        product = await fetch_product_info(token, product_id)
+        product = await fetch_product_info(token.credentials, product_id)
     except httpx.HTTPStatusError:
         return ResponseHandler.not_found_error("Product", product_id)
     

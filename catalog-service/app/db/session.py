@@ -1,5 +1,4 @@
 import os
-from typing import Generator
 
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker

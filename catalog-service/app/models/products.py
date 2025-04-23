@@ -4,6 +4,7 @@ from sqlalchemy.orm import relationship
 
 from app.db.session import Base
 
+
 class Product(Base):
     __tablename__ = 'products'
     __table_args__ = {'schema': 'catalog'}
@@ -14,7 +15,11 @@ class Product(Base):
     description = Column('description', String(200), nullable=True)
 
     # Relationship with category
-    category_id = Column('category_id', Integer, ForeignKey("catalog.categories.id", ondelete="CASCADE"), nullable=False)
+    category_id = Column(
+        'category_id', Integer,
+  ForeignKey("catalog.categories.id", ondelete="CASCADE"),
+        nullable=False
+    )
     category = relationship("Category", back_populates="products", lazy="joined")
 
     def __str__(self):

@@ -1,7 +1,6 @@
 from datetime import datetime
 from sqlalchemy import (Column, ForeignKey, Enum,
                         Integer, Float, String, DateTime, ARRAY)
-from sqlalchemy.sql.expression import text
 from sqlalchemy.sql.sqltypes import TIMESTAMP
 from sqlalchemy.orm import relationship
 

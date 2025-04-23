@@ -28,9 +28,13 @@ def get_current_user(token: HTTPAuthorizationCredentials = Depends(auth_scheme))
     return user.get('id')
 
 
+def get_current_user_permissions(token: HTTPAuthorizationCredentials = Depends(auth_scheme)):
+    user = get_token_payload(token)
+    return user.get('permissions')
+
+
 def require_permission(permission: str):
     def checker(payload = Depends(get_token_payload)):
-        print("Permissions: ", payload["permissions"])
         if permission not in payload["permissions"]:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permission denied")
         return payload

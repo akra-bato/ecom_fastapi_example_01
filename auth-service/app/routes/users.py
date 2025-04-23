@@ -1,7 +1,7 @@
 from fastapi.security.http import HTTPAuthorizationCredentials
 from fastapi.security import HTTPBearer
 from fastapi import APIRouter, Depends, Query, status
-from sqlalchemy import select
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db

@@ -39,7 +39,6 @@ async def get_product(
     db: AsyncSession = Depends(get_db),
     payload=Depends(require_permission("view_catalog"))
 ):
-    print("Trying to get product...")
     return await ProductsService.get_product(db, id)
 
 # Create New Product

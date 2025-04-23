@@ -8,56 +8,64 @@ from app.models.order_items import OrderItem
 
 import httpx
 
-from shared.security import get_current_user
+from shared.security import get_current_user, get_current_user_permissions
 from shared.utils import fetch_product_info
 from shared.responses import ResponseHandler
+
 
 class OrdersService:
     # Get All Orders    
     @staticmethod
     async def get_all_orders(
-        token: str, 
-        db: AsyncSession, 
-        page: int, limit: int
+            token: str,
+            db: AsyncSession,
+            page: int, limit: int
     ):
         user_id = get_current_user(token)
+        permissions = get_current_user_permissions(token)
         query = (
             select(Order)
-            .filter(Order.user_id == user_id)
             .order_by(Order.id.asc())
             .limit(limit)
             .offset((page - 1) * limit)
         )
+        if "update_order_status" not in permissions:
+            query = query.filter(Order.user_id == user_id)
+
         result = await db.execute(query)
-        orders = result.unique().scalars().all()        
+        orders = result.unique().scalars().all()
         message = f"Page {page} with {limit} orders"
         return ResponseHandler.success(message, orders)
 
     # Get Order by ID
     @staticmethod
     async def get_order(
-        token: str, 
-        db: AsyncSession, 
-        order_id: int
+            token: str,
+            db: AsyncSession,
+            order_id: int
     ):
         user_id = get_current_user(token)
-        try:
-            query = (
-                select(Order)
-                .filter(Order.id == order_id, Order.user_id == user_id)
-            )
-            result = await db.execute(query)
-            order = result.scalars().first()
-        except httpx.HTTPStatusError:
-            ResponseHandler.not_found_error("Order", order_id)       
+        permissions = get_current_user_permissions(token)
+        query = (
+            select(Order)
+            .filter(Order.id == order_id)
+        )
+        if "update_order_status" not in permissions:
+            query = query.filter(Order.user_id == user_id)
+
+        result = await db.execute(query)
+        order = result.scalars().first()
+        if order is None:
+            ResponseHandler.not_found_error("Order", order_id)
+
         return ResponseHandler.get_single_success("order", order_id, order)
 
     # Create a new Order
     @staticmethod
     async def create_order(
-        token: str, 
-        db: AsyncSession, 
-        order: OrderCreate
+            token: str,
+            db: AsyncSession,
+            order: OrderCreate
     ):
         user_id = get_current_user(token)
         order_dict = order.model_dump()
@@ -67,29 +75,27 @@ class OrdersService:
         for item_data in order_items_data:
             product_id = item_data['product_id']
             quantity = item_data['quantity']
-            print(f"Getting product info: Token: {token}, Product ID: {product_id}")
-            product = await fetch_product_info(token, product_id)
-            # try:
-            #     product = await fetch_product_info(token, product_id)
-            # except httpx.HTTPStatusError:
-            #     ResponseHandler.not_found_error("Product", product_id)
+            try:
+                product = await fetch_product_info(token.credentials, product_id)
+            except httpx.HTTPStatusError:
+                ResponseHandler.not_found_error("Product", product_id)
             price_at_time = product["data"]["price"]
             subtotal = quantity * price_at_time
             order_item = OrderItem(
                 product_id=product_id,
-                price_at_time=price_at_time, 
-                quantity=quantity, 
+                price_at_time=price_at_time,
+                quantity=quantity,
                 subtotal=subtotal
             )
             total_sum += subtotal
 
             order_items.append(order_item)
-       
+
         order = Order(
-            order_items=order_items, 
+            order_items=order_items,
             user_id=user_id,
             status="CREATED",
-            total_sum=total_sum, 
+            total_sum=total_sum,
             **order_dict)
         db.add(order)
         await db.commit()
@@ -99,32 +105,33 @@ class OrdersService:
     # Update Order & OrderItem
     @staticmethod
     async def update_order(
-        token: str, 
-        db: AsyncSession, 
-        order_id: int, 
-        updated_order: OrderUpdate
+            token: str,
+            db: AsyncSession,
+            order_id: int,
+            updated_order: OrderUpdate
     ):
         user_id = get_current_user(token)
-        try:
-            query = (
-                select(Order)
-                .filter(Order.id == order_id, Order.user_id == user_id)
-            )
-            result = await db.execute(query)
-            order = result.scalars().first()
-        except httpx.HTTPStatusError:
-            ResponseHandler.not_found_error("Order", order_id)    
+
+        query = (
+            select(Order)
+            .filter(Order.id == order_id)
+        )
+        result = await db.execute(query)
+        order = result.scalars().first()
+        if order is None:
+            ResponseHandler.not_found_error("Order", order_id)
+
         result = await db.execute(select(OrderItem).where(OrderItem.order_id == order_id))
-        row = result.unique().scalar_one()            
+        row = result.unique().scalar_one()
         await db.delete(row)
 
         for item in updated_order.order_items:
             product_id = item.product_id
-            quantity = item.quantity 
+            quantity = item.quantity
             try:
-                product = await fetch_product_info(token, product_id)
+                product = await fetch_product_info(token.credentials, product_id)
             except httpx.HTTPStatusError:
-                ResponseHandler.not_found_error("Product", product_id)  
+                ResponseHandler.not_found_error("Product", product_id)
             price_at_time = product["data"]["price"]
             subtotal = quantity * price_at_time
             order_item = OrderItem(
@@ -145,23 +152,24 @@ class OrdersService:
     # Delete Order and OrderItems
     @staticmethod
     async def delete_order(
-        token: str, 
-        db: AsyncSession, 
-        order_id: int
+            token: str,
+            db: AsyncSession,
+            order_id: int
     ):
         user_id = get_current_user(token)
-        try:
-            query = (
-                select(Order)
-                .options(joinedload(Order.order_items))
-                .filter(Order.id == order_id, Order.user_id == user_id)
-            )
-            result = await db.execute(query)
-            order = result.scalars().first()
-        except httpx.HTTPStatusError:
-            ResponseHandler.not_found_error("Order", order_id)  
+
+        query = (
+            select(Order)
+            .options(joinedload(Order.order_items))
+            .filter(Order.id == order_id)
+        )
+        result = await db.execute(query)
+        order = result.scalars().first()
+        if order is None:
+            ResponseHandler.not_found_error("Order", order_id)
+
         for order_item in order.order_items:
             await db.delete(order_item)
         await db.delete(order)
         await db.commit()
-        return ResponseHandler.delete_success("Order", order_id, order)    
+        return ResponseHandler.delete_success("Order", order_id, order)

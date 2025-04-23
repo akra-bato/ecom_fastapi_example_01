@@ -14,12 +14,11 @@ class UserService:
         db: AsyncSession, 
         page: int, 
         limit: int, 
-        search: str = "",
-        role: str = "user"
+        search: str = ""
     ):
         query = (
             select(User)
-            .filter(User.role == role, User.username.contains(search))
+            .filter(User.username.contains(search))
             .order_by(User.id.asc())
             .limit(limit)
             .offset((page - 1) * limit)

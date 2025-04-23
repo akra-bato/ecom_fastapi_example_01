@@ -4,6 +4,7 @@ from sqlalchemy.orm import relationship
 
 from app.db.session import Base
 
+
 class Category(Base):
     __tablename__ = 'categories'
     __table_args__ = {'schema': 'catalog'}
